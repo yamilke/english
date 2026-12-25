@@ -169,7 +169,7 @@
   store.statusOf = function (en) {
     const p = state.words[en];
     if (!p || !p.seen) return 'new';
-    return p.box >= 4 ? 'known' : 'learning';
+    return p.box >= 3 ? 'known' : 'learning';
   };
 
   store.dueWords = function (today) {
@@ -303,7 +303,7 @@
       seen += 1;
       right += p.right || 0;
       wrong += p.wrong || 0;
-      if (p.box >= 4) known += 1;
+      if (p.box >= 3) known += 1;
       else learning += 1;
       if (p.due <= t) due += 1;
     });

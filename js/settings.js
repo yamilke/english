@@ -48,6 +48,7 @@
       '<div class="seg seg-compact">' + goalSeg(st.goal) + '</div></div>' +
       switchRow('sound', 'Озвучка', 'Кнопка 🔊 на карточках и в словаре', st.sound) +
       switchRow('autoSpeak', 'Проговаривать при открытии', 'Слово звучит, когда переворачиваешь карточку', st.autoSpeak) +
+      '<p class="hint">Если слово читается по-русски, добавь английский голос: Настройки iPhone → Универсальный доступ → Речь → Голоса.</p>' +
       '</div></details>' +
 
       '<details class="card" open>' +

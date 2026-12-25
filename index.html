@@ -1436,7 +1436,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   store.statusOf = function (en) {
     const p = state.words[en];
     if (!p || !p.seen) return 'new';
-    return p.box >= 4 ? 'known' : 'learning';
+    return p.box >= 3 ? 'known' : 'learning';
   };
 
   store.dueWords = function (today) {
@@ -1570,7 +1570,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       seen += 1;
       right += p.right || 0;
       wrong += p.wrong || 0;
-      if (p.box >= 4) known += 1;
+      if (p.box >= 3) known += 1;
       else learning += 1;
       if (p.due <= t) due += 1;
     });
@@ -2489,6 +2489,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       '<div class="seg seg-compact">' + goalSeg(st.goal) + '</div></div>' +
       switchRow('sound', 'Озвучка', 'Кнопка 🔊 на карточках и в словаре', st.sound) +
       switchRow('autoSpeak', 'Проговаривать при открытии', 'Слово звучит, когда переворачиваешь карточку', st.autoSpeak) +
+      '<p class="hint">Если слово читается по-русски, добавь английский голос: Настройки iPhone → Универсальный доступ → Речь → Голоса.</p>' +
       '</div></details>' +
 
       '<details class="card" open>' +
