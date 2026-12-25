@@ -23,20 +23,22 @@
   };
 
   const TITLES = {
-    learn: 'Учить', words: 'Слова', grammar: 'Грамматика',
-    quiz: 'Упражнение', progress: 'Прогресс', settings: 'Настройки'
+    path: 'Путь', learn: 'Учить', words: 'Слова', grammar: 'Грамматика',
+    quiz: 'Упражнение', mix: 'Микс дня', reading: 'Чтение', writing: 'Письмо',
+    progress: 'Прогресс', settings: 'Настройки'
   };
 
   // какой вкладке принадлежит экран
   const TAB_OF = {
-    learn: 'learn', words: 'words', grammar: 'grammar', quiz: 'grammar',
+    path: 'path', learn: 'learn', words: 'words', grammar: 'grammar', quiz: 'grammar',
+    mix: 'path', reading: 'path', writing: 'path',
     progress: 'progress'
   };
 
   function parseRoute() {
     const hash = location.hash.replace(/^#\/?/, '');
     const parts = hash.split('/').filter(Boolean);
-    if (!parts.length) return { name: 'learn', params: [] };
+    if (!parts.length) return { name: 'path', params: [] };
     return { name: parts[0], params: parts.slice(1) };
   }
 
@@ -66,16 +68,20 @@
     }
 
     const map = {
+      path: () => E.views.path.render(view, signal),
       learn: () => E.views.learn.render(view, signal),
       words: () => E.views.words.render(view, signal),
       grammar: () => E.views.grammar.render(view, signal),
       quiz: () => E.views.grammar.renderQuiz(view, r.params[0], signal),
+      mix: () => E.views.mix.render(view, signal),
+      reading: () => E.views.reading.render(view, r.params[0], signal),
+      writing: () => E.views.writing.render(view, r.params[0], signal),
       progress: () => E.views.progress.render(view, signal),
       settings: () => E.views.settings.render(view, signal)
     };
 
     if (!map[name]) {
-      location.replace('#/learn');
+      location.replace('#/path');
       return;
     }
 
@@ -87,7 +93,7 @@
       view.innerHTML = '<div class="empty"><div class="empty-ico">⚠️</div>' +
         '<h2>Что-то пошло не так</h2>' +
         '<p>Экран не смог открыться. Прогресс на телефоне не потерян — попробуй открыть «Учить» ещё раз.</p>' +
-        '<button type="button" class="btn primary" data-goto="#/learn">На «Учить»</button> ' +
+        '<button type="button" class="btn primary" data-goto="#/path">На «Путь»</button> ' +
         '<button type="button" class="btn" data-goto="#/settings">Настройки</button></div>';
     }
     window.scrollTo(0, 0);
@@ -116,7 +122,7 @@
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => {
       const r = tab.getAttribute('data-route');
-      E.navigate(r === 'learn' ? '#/learn' : '#/' + r);
+      E.navigate('#/' + r);
     });
   });
 
@@ -128,7 +134,7 @@
   E.applyTheme();
 
   if (!location.hash) {
-    history.replaceState(null, '', '#/learn');
+    history.replaceState(null, '', '#/path');
   }
   render();
 

@@ -16,6 +16,35 @@
   function render(view) {
     const st = store.stats();
     quiz = null;
+
+    // темы по уровням: так 70 тем не сливаются в одну длинную ленту
+    const groups = [];
+    (data.LEVELS || []).forEach(lv => {
+      const items = (lv.topics || []).map(id => data.GRAMMAR_TOPIC[id]).filter(Boolean);
+      if (items.length) groups.push({ label: lv.label, items: items });
+    });
+    const listed = new Set();
+    groups.forEach(g => g.items.forEach(t => listed.add(t.id)));
+    const rest = data.GRAMMAR.filter(t => !listed.has(t.id));
+    if (rest.length) groups.push({ label: 'Ещё темы', items: rest });
+
+    const rowHtml = topic => {
+      const g = topicProgress(topic.id);
+      const acc = g && g.total ? U.pct(g.right, g.total) : 0;
+      return '<button type="button" class="topic-row" data-goto="#/quiz/' + topic.id + '">' +
+        '<span class="topic-main">' +
+        '<span class="topic-title">' + U.esc(topic.title) + '</span>' +
+        '<span class="topic-sub">' + U.esc(topic.sub) + ' · ' + topic.questions.length + ' вопросов</span>' +
+        (g && g.total
+          ? '<span class="topic-bar"><span style="width:' + acc + '%"></span></span>'
+          : '<span class="topic-bar is-empty"></span>') +
+        '</span>' +
+        '<span class="topic-right">' +
+        (g && g.total ? '<b>' + acc + '%</b><small>' + g.right + ' из ' + g.total + '</small>' : '<small class="is-empty">не начато</small>') +
+        '</span>' +
+        '</button>';
+    };
+
     view.innerHTML =
       '<div class="view-head"><h1>Грамматика</h1>' +
       '<p class="sub">' + data.GRAMMAR.length + ' тем · короткие правила и практика</p></div>' +
@@ -26,24 +55,10 @@
       '<div><b>' + st.topicsStarted + '</b><span>тем начато</span></div>' +
       '<div><b>' + st.topicsTotal + '</b><span>всего тем</span></div>' +
       '</div></section>' +
-      '<div class="topic-list">' +
-      data.GRAMMAR.map(topic => {
-        const g = topicProgress(topic.id);
-        const acc = g && g.total ? U.pct(g.right, g.total) : 0;
-        return '<button type="button" class="topic-row" data-goto="#/quiz/' + topic.id + '">' +
-          '<span class="topic-main">' +
-          '<span class="topic-title">' + U.esc(topic.title) + '</span>' +
-          '<span class="topic-sub">' + U.esc(topic.sub) + ' · ' + topic.questions.length + ' вопросов</span>' +
-          (g && g.total
-            ? '<span class="topic-bar"><span style="width:' + acc + '%"></span></span>'
-            : '<span class="topic-bar is-empty"></span>') +
-          '</span>' +
-          '<span class="topic-right">' +
-          (g && g.total ? '<b>' + acc + '%</b><small>' + g.right + ' из ' + g.total + '</small>' : '<small class="is-empty">не начато</small>') +
-          '</span>' +
-          '</button>';
-      }).join('') +
-      '</div>' +
+      groups.map(g =>
+        '<h2 class="group-title">' + U.esc(g.label) + '</h2>' +
+        '<div class="topic-list">' + g.items.map(rowHtml).join('') + '</div>'
+      ).join('') +
       '<p class="hint">Ошибся — ничего страшного: сразу увидишь правило. Можно проходить тему сколько угодно раз, лучший результат сохранится.</p>';
   }
 

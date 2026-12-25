@@ -531,3 +531,176 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* ===== Экран «Путь»: карта уровней ===== */
+.path-hero { margin-bottom: 16px; }
+
+.level { padding: 16px; }
+.level.is-soon { opacity: .78; }
+.level-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.level-title-wrap { min-width: 0; }
+.level-label {
+  display: inline-block; padding: 2px 8px; border-radius: 99px;
+  background: var(--accent-soft); color: var(--accent-ink);
+  font-size: 11px; font-weight: 650; letter-spacing: .02em;
+}
+.level-title { font-size: 18px; margin: 6px 0 0; }
+.level-sub { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.level-count { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.level-count b { display: block; font-size: 22px; font-weight: 650; letter-spacing: -.02em; line-height: 1.1; }
+.level-count span { font-size: 11px; color: var(--muted); }
+.level-bar { display: block; height: 7px; border-radius: 99px; background: var(--surface-2); margin: 12px 0 10px; overflow: hidden; }
+.level-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #6aa9c7)); transition: width .3s; }
+.level-words { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.level-words b { color: var(--text); font-weight: 650; }
+.level-topics { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.level-topic {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 10px 2px; border: 0; border-top: 1px solid var(--line);
+  background: none; text-align: left; cursor: pointer;
+}
+.level-topic:active { background: var(--surface-2); }
+.level-topic-name { font-size: 14px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.level-topic-state { flex: none; font-size: 11.5px; color: var(--muted-2); }
+.level-topic-state.is-done { color: var(--good); font-weight: 600; }
+.level-topic-state.is-going { color: var(--mid); font-weight: 600; }
+.level-done { margin: 10px 0 0; color: var(--good); font-size: 13.5px; }
+.soon-badge {
+  display: inline-block; padding: 3px 9px; border-radius: 99px;
+  background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 600;
+}
+.soon-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.soon-chip {
+  padding: 5px 9px; border-radius: 8px; background: var(--surface-2);
+  color: var(--muted); font-size: 11.5px;
+}
+.level.is-soon .hint { margin: 10px 0 0; }
+.path-foot { margin: 4px 2px 0; }
+
+/* ===== Занятие: ввод ответа ===== */
+.flash-typed,
+.flash-result { cursor: default; user-select: auto; -webkit-user-select: auto; min-height: 0; }
+.type-form { margin: 0; }
+.type-body { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.type-ask { margin: 0; text-align: center; color: var(--muted); font-size: 12.5px; letter-spacing: .01em; }
+.type-ru { margin: 0; text-align: center; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: var(--accent-ink); }
+.type-sentence { margin: 0; text-align: center; font-size: 20px; font-weight: 600; line-height: 1.4; }
+.type-blank { color: var(--accent); letter-spacing: 1px; }
+.type-sentence-ru { margin: 0; text-align: center; color: var(--muted); font-size: 13.5px; }
+.type-hint { margin: 0; text-align: center; color: var(--muted-2); font-size: 11.5px; }
+.type-input {
+  margin-top: 4px; text-align: center; font-size: 20px; font-weight: 600;
+  padding: 14px 16px; border-radius: 14px;
+}
+.type-input::placeholder { font-weight: 400; font-size: 15px; }
+
+.type-result {
+  margin-top: 16px; padding: 16px; border-radius: 16px;
+  background: var(--surface-2); text-align: center;
+}
+.type-result.is-right { background: var(--good-soft); }
+.type-result.is-almost { background: var(--mid-soft); }
+.type-result.is-wrong { background: var(--bad-soft); }
+.tr-head { font-size: 12.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.type-result.is-right .tr-head { color: var(--good); }
+.type-result.is-almost .tr-head { color: var(--mid); }
+.type-result.is-wrong .tr-head { color: var(--bad); }
+.tr-word { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin-top: 4px; }
+.tr-ru { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.tr-mine { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+.type-result .flash-ex { margin-top: 12px; text-align: center; }
+.flash-result .btn.primary { margin-top: 14px; width: 100%; }
+
+/* ===== Практика на «Пути» ===== */
+.practice-card { padding: 14px 16px 16px; }
+.practice-head {
+  font-size: 11.5px; font-weight: 650; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+}
+.practice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.practice-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 12px 6px; border: 0; border-radius: var(--r-md);
+  background: var(--surface-2, var(--bg-elev)); cursor: pointer;
+  text-align: center; min-width: 0;
+}
+.practice-tile:active { transform: scale(.975); }
+.practice-ico { font-size: 21px; line-height: 1.1; }
+.practice-name { font-size: 12.5px; font-weight: 600; }
+.practice-sub { font-size: 10.5px; color: var(--muted); }
+
+/* ===== Микс дня ===== */
+.mix-card { padding: 6px 16px; }
+.mix-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 0; border-top: 1px solid var(--line);
+}
+.mix-row:first-child { border-top: 0; }
+.mix-ico { font-size: 19px; line-height: 1.2; }
+.mix-row b { display: block; font-size: 14px; font-weight: 600; }
+.mix-row p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+
+/* ===== Чтение ===== */
+.group-title {
+  font-size: 11.5px; font-weight: 650; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 18px 4px 8px;
+}
+.read-list { display: flex; flex-direction: column; gap: 8px; }
+.read-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 14px 16px; border: 0; border-radius: var(--r-md);
+  background: var(--surface); box-shadow: var(--shadow);
+  text-align: left; cursor: pointer;
+}
+.read-row:active { transform: scale(.99); }
+.read-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.read-title { font-size: 14.5px; font-weight: 600; }
+.read-sub { font-size: 12px; color: var(--muted); }
+.read-right { flex: none; font-size: 13px; text-align: right; }
+.read-right b { color: var(--accent-ink); font-weight: 650; }
+.read-right .is-done-text { color: var(--good); }
+.read-text-card { padding: 0; margin: 12px 0 16px; }
+.read-text-card > summary {
+  padding: 14px 16px; cursor: pointer; font-size: 14px; font-weight: 600;
+  list-style: none;
+}
+.read-text-card > summary::-webkit-details-marker { display: none; }
+.read-text {
+  padding: 0 16px 16px; font-size: 15px; line-height: 1.62;
+  white-space: pre-wrap; color: var(--text);
+}
+.read-q { margin-top: 4px; font-size: 15.5px; }
+
+/* ===== Письмо ===== */
+.write-head { margin-bottom: 10px; }
+.write-task { padding: 16px; }
+.write-prompt { margin: 0; font-size: 15px; line-height: 1.5; }
+.write-hints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.write-hint {
+  padding: 6px 10px; border: 1px dashed var(--line-strong); border-radius: 99px;
+  background: transparent; color: var(--accent-ink); font-size: 12px;
+  font-family: inherit; cursor: pointer;
+}
+.write-hint:active { background: var(--accent-soft); }
+.write-hint-note { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); }
+.write-area {
+  width: 100%; margin-top: 12px; min-height: 170px; resize: vertical;
+  font-size: 15px; line-height: 1.55; padding: 14px;
+}
+.write-meta {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  margin: 6px 4px 0; font-size: 11.5px; color: var(--muted);
+}
+.write-status { color: var(--good); }
+.write-sample { padding: 0; margin-top: 12px; }
+.write-sample > summary { padding: 14px 16px; cursor: pointer; font-size: 13.5px; font-weight: 600; list-style: none; }
+.write-sample > summary::-webkit-details-marker { display: none; }
+.write-sample .sample-text {
+  padding: 0 16px 6px; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap;
+}
+.write-sample .hint { padding: 0 16px 14px; margin: 4px 0 0; }
+.row-gap { margin-top: 14px; }
+@media (max-width: 340px) {
+  .practice-name { font-size: 11.5px; }
+  .practice-sub { display: none; }
+}

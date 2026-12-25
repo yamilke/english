@@ -7,7 +7,7 @@
   const data = E.data;
   const views = (E.views = E.views || {});
 
-  const VERSION = '1.0';
+  const VERSION = '2.0';
 
   function goalSeg(current) {
     return [5, 10, 15, 20, 30].map(g =>
@@ -46,6 +46,7 @@
       '<div class="card-body">' +
       '<div class="set-row col"><div class="set-label">Слов в занятии<small>Сколько карточек за подход</small></div>' +
       '<div class="seg seg-compact">' + goalSeg(st.goal) + '</div></div>' +
+      switchRow('typing', 'Спрашивать перевод', 'Печатать слово, а не просто узнавать его', st.typing) +
       switchRow('sound', 'Озвучка', 'Кнопка 🔊 на карточках и в словаре', st.sound) +
       switchRow('autoSpeak', 'Проговаривать при открытии', 'Слово звучит, когда переворачиваешь карточку', st.autoSpeak) +
       '<p class="hint">Если слово читается по-русски, добавь английский голос: Настройки iPhone → Универсальный доступ → Речь → Голоса.</p>' +
@@ -84,7 +85,7 @@
       '<details class="card">' +
       '<summary>О приложении</summary>' +
       '<div class="card-body">' +
-      '<p>«Английский» — тренажёр слов и грамматики для уровня A1–A2. ' + data.WORDS.length + ' слов с примерами, ' + data.GRAMMAR.length + ' грамматических тем.</p>' +
+      '<p>«Английский» — тренажёр слов и грамматики от нуля до C2. ' + data.WORDS.length + ' слов с примерами, ' + data.GRAMMAR.length + ' грамматических тем.</p>' +
       '<p class="hint">Работает офлайн, без рекламы, регистрации и отправки данных в сеть. Версия ' + VERSION + '. Занятий по словам: ' + stats.seen + ' из ' + stats.totalWords + ' слов начато.</p>' +
       '</div></details>';
 

@@ -36,6 +36,18 @@
     }
   }
 
+  function R_TOPIC(id) {
+    const list = data.READING || [];
+    for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function W_TOPIC(id) {
+    const list = data.WRITING || [];
+    for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
   function int(v, def, min, max) {
     const n = Math.round(Number(v));
     if (!isFinite(n)) return def;
@@ -46,9 +58,11 @@
     return {
       v: 1,
       createdAt: U.todayISO(),
-      settings: { goal: 10, sound: true, autoSpeak: true, theme: 'auto' },
+      settings: { goal: 10, sound: true, autoSpeak: true, theme: 'auto', typing: true },
       words: {},
       grammar: {},
+      reading: {},
+      writing: {},
       days: {}
     };
   }
@@ -65,6 +79,7 @@
       out.settings.sound = st.sound !== false;
       out.settings.autoSpeak = st.autoSpeak !== false;
       out.settings.theme = ['auto', 'light', 'dark'].includes(st.theme) ? st.theme : 'auto';
+      out.settings.typing = st.typing !== false;
     }
     if (U.isISODate(raw.createdAt)) out.createdAt = raw.createdAt;
 
@@ -96,6 +111,30 @@
           last: int(g.last, 0, 0, 100)
         };
         if (out.grammar[id].right > out.grammar[id].total) out.grammar[id].right = out.grammar[id].total;
+      });
+    }
+
+    if (raw.reading && typeof raw.reading === 'object' && !Array.isArray(raw.reading)) {
+      Object.keys(raw.reading).forEach(id => {
+        const r = raw.reading[id];
+        if (!R_TOPIC(id) || !r || typeof r !== 'object' || Array.isArray(r)) return;
+        out.reading[id] = {
+          right: int(r.right, 0, 0, 100000),
+          total: int(r.total, 0, 0, 100000),
+          best: int(r.best, 0, 0, 100),
+          last: int(r.last, 0, 0, 100)
+        };
+        if (out.reading[id].right > out.reading[id].total) out.reading[id].right = out.reading[id].total;
+      });
+    }
+
+    if (raw.writing && typeof raw.writing === 'object' && !Array.isArray(raw.writing)) {
+      Object.keys(raw.writing).forEach(id => {
+        const w = raw.writing[id];
+        if (!W_TOPIC(id) || !w || typeof w !== 'object' || Array.isArray(w)) return;
+        const text = typeof w.text === 'string' ? w.text.slice(0, 20000) : '';
+        if (!text.trim()) return;
+        out.writing[id] = { text: text, updatedAt: U.isISODate(w.updatedAt) ? w.updatedAt : U.todayISO() };
       });
     }
 
@@ -256,6 +295,48 @@
     return score;
   };
 
+  /* ---------- чтение ---------- */
+
+  store.readingProgress = function (id) {
+    return state.reading[id] || null;
+  };
+
+  store.answerReading = function (id, ok) {
+    const r = state.reading[id] || (state.reading[id] = { right: 0, total: 0, best: 0, last: 0 });
+    r.total += 1;
+    if (ok) r.right += 1;
+    store.save();
+    return r;
+  };
+
+  store.finishReading = function (id, right, total) {
+    const r = state.reading[id] || (state.reading[id] = { right: 0, total: 0, best: 0, last: 0 });
+    const score = U.pct(right, total);
+    r.last = score;
+    r.best = Math.max(r.best || 0, score);
+    store.save();
+    return score;
+  };
+
+  /* ---------- письмо ---------- */
+
+  store.writingDraft = function (id) {
+    const w = state.writing[id];
+    return w ? w.text : '';
+  };
+
+  store.saveWriting = function (id, text) {
+    if (!W_TOPIC(id)) return false;
+    const t = String(text == null ? '' : text).slice(0, 20000);
+    if (!t.trim()) {
+      delete state.writing[id];
+      store.save();
+      return true;
+    }
+    state.writing[id] = { text: t, updatedAt: U.todayISO() };
+    return store.save();
+  };
+
   /* ---------- дни и статистика ---------- */
 
   function ensureDay(date) {
@@ -385,7 +466,8 @@
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       throw new Error('Это не файл прогресса английского.');
     }
-    if (!('words' in payload) && !('grammar' in payload) && !('days' in payload) && !('settings' in payload)) {
+    if (!('words' in payload) && !('grammar' in payload) && !('days' in payload) &&
+        !('settings' in payload) && !('reading' in payload) && !('writing' in payload)) {
       throw new Error('Это не файл прогресса английского.');
     }
     const next = migrate(payload);

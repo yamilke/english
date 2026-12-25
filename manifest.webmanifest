@@ -4,7 +4,7 @@
   "description": "Тренажёр английских слов и грамматики A1–A2: флеш-карточки с повторением, упражнения и прогресс",
   "lang": "ru",
   "dir": "ltr",
-  "start_url": "./#/learn",
+  "start_url": "./#/path",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

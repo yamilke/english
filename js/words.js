@@ -76,7 +76,7 @@
     const st = store.stats();
     view.innerHTML =
       '<div class="view-head"><h1>Слова</h1>' +
-      '<p class="sub">' + data.WORDS.length + ' слов A1–A2 · знаю ' + st.known + '</p></div>' +
+      '<p class="sub">' + data.WORDS.length + ' ' + U.plural(data.WORDS.length, 'слово', 'слова', 'слов') + ' от A1 до C2 · знаю ' + st.known + '</p></div>' +
       '<div class="search-wrap"><input type="search" class="inp" data-search placeholder="Найти слово или перевод…" value="' + U.esc(query) + '" autocomplete="off"></div>' +
       '<div class="seg" role="group" aria-label="Фильтр слов">' +
       FILTERS.map(f => '<button type="button" class="seg-btn' + (f.id === filter ? ' is-on' : '') + '" data-filter="' + f.id + '" aria-pressed="' + (f.id === filter) + '">' +
