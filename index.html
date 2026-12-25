@@ -1,0 +1,2768 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Английский — карточки и грамматика</title>
+
+<meta name="description" content="Тренажёр английских слов и грамматики A1–A2: флеш-карточки с повторением, упражнения и прогресс. Работает офлайн">
+<meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111614" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Английский">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+/* ===== Токены ===== */
+:root {
+  --bg: #f4f3ee;
+  --bg-elev: #faf9f5;
+  --surface: #ffffff;
+  --surface-2: #efeee7;
+  --line: #e2e0d7;
+  --line-strong: #d1cec3;
+  --text: #1c211f;
+  --muted: #66716c;
+  --muted-2: #8a938e;
+  --accent: #2f8f7a;
+  --accent-ink: #1f6d5c;
+  --accent-soft: #e1f2ed;
+  --good: #3f9a62;
+  --good-soft: #e4f4ea;
+  --mid: #b07d24;
+  --mid-soft: #f8eed7;
+  --bad: #c25c52;
+  --bad-soft: #fae7e4;
+  --shadow: 0 1px 2px rgba(20, 25, 22, .035), 0 6px 18px rgba(20, 25, 22, .05);
+  --r-lg: 18px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111614;
+    --bg-elev: #161d1a;
+    --surface: #1b221f;
+    --surface-2: #232c28;
+    --line: #2c352f;
+    --line-strong: #3a453e;
+    --text: #e9efec;
+    --muted: #a3ada7;
+    --muted-2: #7e8882;
+    --accent: #5cc4ab;
+    --accent-ink: #8fe0cc;
+    --accent-soft: #1e3a33;
+    --good: #6cc48e;
+    --good-soft: #1e3527;
+    --mid: #d9ae63;
+    --mid-soft: #372d1a;
+    --bad: #e08c82;
+    --bad-soft: #3a2522;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #111614;
+  --bg-elev: #161d1a;
+  --surface: #1b221f;
+  --surface-2: #232c28;
+  --line: #2c352f;
+  --line-strong: #3a453e;
+  --text: #e9efec;
+  --muted: #a3ada7;
+  --muted-2: #7e8882;
+  --accent: #5cc4ab;
+  --accent-ink: #8fe0cc;
+  --accent-soft: #1e3a33;
+  --good: #6cc48e;
+  --good-soft: #1e3527;
+  --mid: #d9ae63;
+  --mid-soft: #372d1a;
+  --bad: #e08c82;
+  --bad-soft: #3a2522;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+}
+
+/* ===== База ===== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+  padding-bottom: calc(74px + var(--safe-b));
+}
+
+h1, h2 { font-weight: 650; letter-spacing: -0.015em; margin: 0; }
+h1 { font-size: 26px; }
+h2 { font-size: 17px; }
+p { margin: 8px 0; }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ===== Верхняя панель ===== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(10px + var(--safe-t)) 18px 10px;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: saturate(1.4) blur(18px);
+  -webkit-backdrop-filter: saturate(1.4) blur(18px);
+}
+
+.brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand-mark {
+  width: 24px; height: 24px; border-radius: 8px; flex: none;
+  background: linear-gradient(140deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #4d7fb8));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25);
+  position: relative;
+}
+.brand-mark::after {
+  content: "A";
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  color: #fff; font-weight: 700; font-size: 14px; line-height: 1;
+}
+.brand-text { font-weight: 650; font-size: 15.5px; letter-spacing: -.01em; }
+
+.icon-btn {
+  border: 0; background: var(--surface-2); color: var(--muted);
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  cursor: pointer; flex: none;
+}
+.icon-btn:active { transform: scale(.95); }
+
+/* ===== Контент ===== */
+.view {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 4px 16px 24px;
+  outline: none;
+  animation: fade .22s ease;
+}
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.view-head { padding: 6px 2px 12px; }
+.view-head .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+.hint { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.hint-inline { color: var(--muted-2); font-size: 11.5px; }
+
+/* ===== Кнопки ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px 16px; border-radius: var(--r-md);
+  background: var(--surface); border: 1px solid var(--line-strong);
+  color: var(--text); font-weight: 550; cursor: pointer;
+  transition: transform .12s, background .15s;
+}
+.btn:active { background: var(--surface-2); transform: scale(.99); }
+.btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+.btn.primary:active { background: color-mix(in srgb, var(--accent) 85%, #000); }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 38%, transparent); }
+.btn.big { width: 100%; padding: 14px 18px; font-size: 16px; border-radius: 15px; }
+.btn.sm { padding: 7px 12px; font-size: 13px; border-radius: var(--r-sm); }
+.btn-col { display: flex; flex-direction: column; gap: 8px; }
+
+.ghost-btn {
+  background: none; border: 0; color: var(--muted);
+  font-size: 14px; padding: 6px 2px; cursor: pointer;
+}
+.ghost-btn:active { color: var(--text); }
+
+.link-btn {
+  display: block; width: 100%; margin-top: 10px; padding: 4px;
+  background: none; border: 0; color: var(--accent-ink);
+  font-size: 13.5px; font-weight: 550; cursor: pointer;
+}
+
+/* ===== Карточки ===== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  margin: 0 0 12px;
+  overflow: hidden;
+}
+.card > summary {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 14px 16px; cursor: pointer; list-style: none;
+  font-weight: 600; font-size: 15.5px;
+}
+.card > summary::-webkit-details-marker { display: none; }
+.card > summary::after {
+  content: ""; width: 8px; height: 8px; flex: none; margin-right: 3px;
+  border-right: 2px solid var(--muted-2); border-bottom: 2px solid var(--muted-2);
+  transform: rotate(45deg); transition: transform .2s;
+}
+.card[open] > summary::after { transform: rotate(-135deg); }
+.card-body { padding: 0 16px 16px; }
+.card-body > p:first-child, .card-body > .hint:first-child { margin-top: 0; }
+
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 15px 16px 8px; }
+.card-title { font-weight: 600; font-size: 15.5px; }
+.card-preview { color: var(--muted); font-size: 12.5px; text-align: right; }
+
+.notice { padding: 16px; border-color: color-mix(in srgb, var(--mid) 45%, var(--line)); background: var(--mid-soft); }
+.notice h2 { font-size: 16px; margin-bottom: 4px; }
+.notice p { font-size: 13.5px; color: var(--text); margin: 0 0 12px; }
+.notice .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ===== Главный экран ===== */
+.hero {
+  background: linear-gradient(152deg, #2f8f7a, #24786a 52%, #3c7391);
+  color: #fff;
+  border-radius: 22px;
+  padding: 20px;
+  margin: 2px 0 12px;
+  box-shadow: 0 10px 28px rgba(32, 103, 88, .28);
+}
+.hero-stats { display: flex; gap: 26px; }
+.hero-num { font-size: 31px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.hero-num small { font-size: 14px; font-weight: 500; opacity: .75; }
+.hero-label { font-size: 12px; opacity: .82; margin-top: 1px; }
+.goal-bar {
+  height: 8px; border-radius: 99px; overflow: hidden;
+  background: rgba(255, 255, 255, .22); margin: 15px 0 11px;
+}
+.goal-bar span { display: block; height: 100%; background: #fff; border-radius: 99px; transition: width .3s; }
+.hero-hint { font-size: 13.5px; opacity: .93; margin: 0 0 14px; }
+.hero-hint b { font-weight: 650; }
+.hero .btn,
+.hero .btn.primary {
+  background: #fff; color: #1f6d5c; border-color: transparent;
+  font-weight: 650; box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+}
+.hero .btn:active { background: #eef6f3; }
+
+.stat-card { padding: 14px 16px; }
+.mini-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.mini-stats b { display: block; font-size: 21px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.mini-stats span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+.how-list { padding-left: 18px; margin: 8px 0; font-size: 14px; }
+.how-list li { margin-bottom: 6px; }
+
+/* ===== Занятие ===== */
+.study { max-width: 560px; margin: 0 auto; }
+.study-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 8px; }
+.study-progress-text { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.study-bar { height: 5px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.study-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #6aa9c7)); transition: width .25s; }
+.study-slot { margin-top: 14px; }
+
+.flash {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 336px;
+  padding: 18px 20px 20px;
+  border-radius: 24px;
+  background: linear-gradient(165deg, var(--surface), color-mix(in srgb, var(--surface) 70%, var(--accent-soft)));
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 30px rgba(24, 40, 34, .08);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.flash:active { transform: scale(.995); }
+.flash-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); letter-spacing: .01em; }
+.flash-badge {
+  font-size: 10.5px; padding: 3px 8px; border-radius: 99px;
+  background: var(--surface-2); color: var(--muted); font-weight: 600;
+}
+.flash-badge.learning { background: var(--mid-soft); color: var(--mid); }
+.flash-badge.known { background: var(--good-soft); color: var(--good); }
+.flash-word {
+  margin: auto 0 0;
+  text-align: center;
+  font-size: clamp(34px, 9.5vw, 46px);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  word-break: break-word;
+  padding-right: 30px;
+}
+.flash-hint { text-align: center; color: var(--muted-2); font-size: 13px; margin-top: 14px; }
+.flash-divider { height: 1px; background: var(--line); margin: 18px 0 14px; }
+.flash-tr { text-align: center; font-size: 26px; font-weight: 650; letter-spacing: -.02em; color: var(--accent-ink); animation: fade .18s ease; }
+.flash-ex { margin-top: 12px; text-align: center; font-size: 14.5px; line-height: 1.45; }
+.flash-ex span { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+.flash-note { margin-top: 14px; text-align: center; font-size: 11.5px; color: var(--muted-2); font-variant-numeric: tabular-nums; }
+
+.say-btn {
+  position: absolute; top: 44px; right: 14px;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface);
+  color: var(--accent-ink); display: grid; place-items: center;
+  cursor: pointer; box-shadow: var(--shadow);
+}
+.say-btn:active { transform: scale(.92); }
+
+.rate-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.rate {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 12px 8px; border-radius: var(--r-md); border: 1px solid transparent;
+  cursor: pointer; font-weight: 600; font-size: 14px; text-align: center;
+}
+.rate small { font-size: 10.5px; font-weight: 500; opacity: .75; }
+.rate.again { background: var(--bad-soft); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 25%, transparent); }
+.rate.hard { background: var(--mid-soft); color: var(--mid); border-color: color-mix(in srgb, var(--mid) 25%, transparent); }
+.rate.good { background: var(--good-soft); color: var(--good); border-color: color-mix(in srgb, var(--good) 25%, transparent); }
+.rate:active { transform: scale(.97); }
+.study-hint { text-align: center; color: var(--muted); font-size: 13px; margin-top: 12px; }
+
+/* ===== Итог занятия ===== */
+.done { text-align: center; padding: 26px 4px 10px; }
+.done-ico { font-size: 48px; line-height: 1; margin-bottom: 8px; }
+.done h1 { font-size: 24px; }
+.done .sub { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+.done .stat-grid { margin: 20px 0 16px; text-align: left; }
+.done .hint { margin-top: 14px; }
+
+/* ===== Статистика ===== */
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; box-shadow: var(--shadow); }
+.stat-val { font-size: 26px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat-val small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.stat-label { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+
+/* ===== Поиск, фильтры, словарь ===== */
+.search-wrap { margin: 0 0 10px; }
+.inp {
+  width: 100%; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--text);
+  font-family: inherit; font-size: 16px; -webkit-appearance: none; appearance: none;
+}
+.inp::placeholder { color: var(--muted-2); }
+
+.seg {
+  display: flex; gap: 2px; padding: 3px; margin: 0 0 12px;
+  background: var(--surface-2); border-radius: 12px;
+}
+.seg-btn {
+  flex: 1; padding: 7px 6px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--muted); font-size: 13px;
+  cursor: pointer; font-weight: 500; white-space: nowrap;
+}
+.seg-btn b { font-weight: 600; opacity: .75; font-size: 12px; }
+.seg-btn.is-on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.seg-compact { display: inline-flex; margin: 0; }
+.seg-compact .seg-btn { padding: 6px 11px; font-size: 12.5px; }
+
+.list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12.5px; margin: 0 2px 8px; }
+
+.words-list { display: flex; flex-direction: column; gap: 8px; }
+.wrow { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.wrow.is-open { border-color: var(--line-strong); box-shadow: var(--shadow); }
+.wrow-main {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 13px 14px; background: none; border: 0; cursor: pointer; text-align: left;
+}
+.wrow-en { font-weight: 600; font-size: 15.5px; flex: none; }
+.wrow-ru { color: var(--muted); font-size: 13.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wdot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--line-strong); }
+.wdot.learning { background: var(--mid); }
+.wdot.known { background: var(--good); }
+.wrow-body { padding: 0 14px 14px; border-top: 1px solid var(--line); margin-top: -1px; padding-top: 12px; }
+.wrow-ex { margin: 0; font-size: 14px; }
+.wrow-ex span { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
+.wrow-meta { color: var(--muted-2); font-size: 11.5px; margin-top: 8px; }
+.wrow-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+.empty { text-align: center; padding: 40px 20px; }
+.empty.small { padding: 24px 12px; }
+.empty-ico { font-size: 40px; margin-bottom: 8px; }
+.empty h2 { font-size: 19px; margin-bottom: 8px; }
+.empty p { color: var(--muted); font-size: 14px; max-width: 320px; margin: 0 auto; }
+
+/* ===== Грамматика ===== */
+.gram-stat-card { margin-bottom: 14px; }
+.topic-list { display: flex; flex-direction: column; gap: 8px; }
+.topic-row {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 14px; text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+}
+.topic-row:active { background: var(--surface-2); }
+.topic-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topic-title { font-weight: 600; font-size: 15.5px; }
+.topic-sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.topic-bar { display: block; height: 5px; border-radius: 99px; background: var(--surface-2); margin-top: 9px; overflow: hidden; }
+.topic-bar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.topic-bar.is-empty { opacity: .55; }
+.topic-right { flex: none; text-align: right; }
+.topic-right b { display: block; font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.topic-right small { display: block; font-size: 10.5px; color: var(--muted); }
+.topic-right small.is-empty { color: var(--muted-2); }
+.topic-right b.muted { color: var(--muted-2); }
+
+.quiz-q { font-size: 21px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; margin: 20px 2px 16px; }
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 13px 14px; text-align: left; font-size: 15px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  cursor: pointer; transition: background .15s, border-color .15s;
+}
+.quiz-opt:active:not([disabled]) { background: var(--surface-2); }
+.quiz-opt[disabled] { cursor: default; }
+.opt-letter {
+  width: 27px; height: 27px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; background: var(--surface-2);
+  color: var(--muted); font-size: 12.5px; font-weight: 700;
+}
+.quiz-opt.is-right { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 45%, transparent); }
+.quiz-opt.is-right .opt-letter { background: var(--good); color: #fff; }
+.quiz-opt.is-wrong { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.quiz-opt.is-wrong .opt-letter { background: var(--bad); color: #fff; }
+.quiz-opt.is-dim { opacity: .55; }
+
+.quiz-feedback { margin-top: 12px; padding: 13px 14px; border-radius: var(--r-md); background: var(--surface-2); animation: fade .18s ease; }
+.quiz-feedback.ok { background: var(--good-soft); }
+.quiz-feedback.bad { background: var(--bad-soft); }
+.qf-title { font-weight: 650; font-size: 15px; }
+.quiz-feedback.ok .qf-title { color: var(--good); }
+.quiz-feedback.bad .qf-title { color: var(--bad); }
+.qf-why { font-size: 13.5px; color: var(--text); margin-top: 3px; line-height: 1.45; }
+.quiz-next { margin-top: 14px; }
+.quiz-next .btn { width: 100%; }
+
+/* ===== Прогресс ===== */
+.act-chart { display: flex; align-items: flex-end; gap: 4px; height: 108px; margin: 4px 0 10px; }
+.act-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.act-track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.act-bar { display: block; width: 100%; border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 65%, #7fb7ce)), var(--accent); min-height: 3px; }
+.act-bar.is-empty { background: var(--surface-2); min-height: 3px; }
+.act-day { font-size: 9px; color: var(--muted-2); }
+
+.stack-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--surface-2); }
+.stack-bar .known { background: var(--good); }
+.stack-bar .learning { background: var(--mid); }
+.stack-bar .new { background: var(--line-strong); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; color: var(--muted); font-size: 12.5px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.legend i.known { background: var(--good); }
+.legend i.learning { background: var(--mid); }
+.legend i.new { background: var(--line-strong); }
+.legend b { color: var(--text); font-weight: 600; }
+
+.gram-list { margin-bottom: 12px; }
+.gram-row { display: grid; grid-template-columns: minmax(0, 1fr) 74px 38px; align-items: center; gap: 9px; padding: 6px 0; font-size: 13px; }
+.gram-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gram-bar { display: block; height: 5px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.gram-bar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.gram-val { text-align: right; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+
+/* ===== Настройки ===== */
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.set-row.col { flex-direction: column; align-items: stretch; gap: 8px; }
+.set-label { font-size: 15px; font-weight: 500; }
+.set-label small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 1px; }
+
+.switch-row {
+  display: flex; align-items: center; gap: 12px; padding: 12px 0;
+  border-top: 1px solid var(--line); cursor: pointer;
+}
+.switch-text { flex: 1; display: flex; flex-direction: column; font-size: 15px; }
+.switch-text small { color: var(--muted); font-size: 12px; margin-top: 1px; }
+.switch-row input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch {
+  position: relative; flex: none; width: 46px; height: 27px; border-radius: 99px;
+  background: var(--line-strong); transition: background .18s;
+}
+.switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  transition: transform .18s;
+}
+.switch-row input:checked + .switch { background: var(--accent); }
+.switch-row input:checked + .switch::after { transform: translateX(19px); }
+.switch-row input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.steps { padding-left: 20px; margin: 0 0 8px; font-size: 14.5px; line-height: 1.65; }
+.inline-ico { display: inline-block; padding: 1px 6px; border-radius: 6px; background: var(--surface-2); font-size: 12px; }
+
+/* ===== Нижняя навигация ===== */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: flex;
+  padding: 6px 8px calc(6px + var(--safe-b));
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(18px);
+  -webkit-backdrop-filter: saturate(1.4) blur(18px);
+  border-top: 1px solid var(--line);
+}
+.tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 2px 4px; border: 0; background: none;
+  color: var(--muted); font-size: 10.5px; cursor: pointer; border-radius: 10px;
+}
+.tab svg { opacity: .85; }
+.tab.is-active { color: var(--accent); font-weight: 600; }
+.tab.is-active svg { opacity: 1; }
+.tab:active { background: var(--surface-2); }
+
+/* ===== Тост ===== */
+.toast {
+  position: fixed; left: 50%; bottom: calc(86px + var(--safe-b)); z-index: 50;
+  transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  max-width: 88vw; padding: 10px 16px; border-radius: 99px;
+  background: #1d2421; color: #f2f7f4; font-size: 13.5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  transition: opacity .2s, transform .2s;
+  text-align: center;
+}
+.toast.show { opacity: .97; transform: translate(-50%, 0); }
+
+/* ===== Широкий экран ===== */
+@media (min-width: 620px) {
+  .stat-grid { grid-template-columns: repeat(4, 1fr); }
+  .flash { min-height: 380px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">Английский</span>
+  </div>
+  <button id="btnSettings" class="icon-btn" type="button" aria-label="Настройки">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Zm7.4-3.5c0-.4 0-.8-.1-1.2l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-2-1.2L14.6 3H9.4l-.4 2.4a7.6 7.6 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a8.2 8.2 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7.6 7.6 0 0 0 2 1.2l.4 2.4h5.2l.4-2.4a7.6 7.6 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg>
+  </button>
+</header>
+
+<main id="view" class="view" tabindex="-1"></main>
+
+<nav class="tabbar" aria-label="Основная навигация">
+  <button class="tab" type="button" data-route="learn">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4Zm2 2v11a1 1 0 0 0 1 1h10V7a1 1 0 0 0-1-1H6Zm2 3h6v2H8V9Zm0 4h6v2H8v-2Z"/></svg>
+    <span>Учить</span>
+  </button>
+  <button class="tab" type="button" data-route="words">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M11 5.1A8 8 0 0 0 6.5 4H4v14h2.5a6 6 0 0 1 3.5 1.2V5.1Zm2 0V19a6 6 0 0 1 3.5-1.2H19V4h-2.5A8 8 0 0 0 13 5.1Z"/></svg>
+    <span>Слова</span>
+  </button>
+  <button class="tab" type="button" data-route="grammar">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M4 4h16v3H4V4Zm0 5h10v2H4V9Zm0 4h16v2H4v-2Zm0 4h7v2H4v-2Zm12-8 2.5 2.5L22 8l1.5 1.5-5 5-4-4L16 9Z"/></svg>
+    <span>Грамматика</span>
+  </button>
+  <button class="tab" type="button" data-route="progress">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z"/></svg>
+    <span>Прогресс</span>
+  </button>
+</nav>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Общие утилиты. E — пространство имён приложения. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const U = (E.util = {});
+
+  const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+  const WEEKDAYS_SHORT = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  /** Локальная дата в формате YYYY-MM-DD (без сдвигов UTC). */
+  function toISO(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function parseISO(iso) {
+    const [y, m, d] = String(iso).split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function todayISO() { return toISO(new Date()); }
+
+  function addDays(iso, n) {
+    const d = parseISO(iso);
+    d.setDate(d.getDate() + n);
+    return toISO(d);
+  }
+
+  /** Проверка, что строка — существующая календарная дата YYYY-MM-DD. */
+  function isISODate(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const d = parseISO(s);
+    return !isNaN(d.getTime()) && toISO(d) === s;
+  }
+
+  function daysBetween(aISO, bISO) {
+    return Math.round((parseISO(bISO) - parseISO(aISO)) / 86400000);
+  }
+
+  /** «25 декабря 2026» */
+  function fmtDate(iso) {
+    const d = parseISO(iso);
+    return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  /** «чт, 25 дек» */
+  function fmtDateShort(iso) {
+    const d = parseISO(iso);
+    return WEEKDAYS_SHORT[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3);
+  }
+
+  function weekdayName(iso) { return WEEKDAYS[parseISO(iso).getDay()]; }
+
+  /** «сегодня» / «вчера» / «5 дней назад» / «25 дек» */
+  function humanDay(iso) {
+    const diff = daysBetween(iso, todayISO());
+    if (diff === 0) return 'сегодня';
+    if (diff === 1) return 'вчера';
+    if (diff === -1) return 'завтра';
+    if (diff > 1 && diff < 7) return diff + ' дн. назад';
+    if (diff < -1 && diff > -7) return 'через ' + Math.abs(diff) + ' дн.';
+    return fmtDateShort(iso);
+  }
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  /** Приводит строку к виду для сравнения: нижний регистр, ё → е. */
+  function norm(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/ё/g, 'е').trim();
+  }
+
+  function plural(n, one, few, many) {
+    const a = Math.abs(n) % 100;
+    const b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b > 1 && b < 5) return few;
+    if (b === 1) return one;
+    return many;
+  }
+
+  /** Перемешивание Фишера — Йетса (возвращает новый массив). */
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function pct(part, total) {
+    if (!total) return 0;
+    return Math.round(part / total * 100);
+  }
+
+  /** Произношение английского текста встроенным голосом (без сети). */
+  function speak(text, lang) {
+    try {
+      if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return false;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = lang || 'en-US';
+      u.rate = 0.85;
+      u.pitch = 1;
+      const voices = speechSynthesis.getVoices() || [];
+      const en = voices.filter(v => /^en[-_]?/i.test(v.lang || ''));
+      const preferred = en.find(v => /^en[-_](US|GB)/i.test(v.lang || '')) || en[0];
+      if (preferred) u.voice = preferred;
+      speechSynthesis.speak(u);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  E.util = Object.assign(U, {
+    toISO, parseISO, todayISO, addDays, daysBetween, isISODate,
+    fmtDate, fmtDateShort, weekdayName, humanDay,
+    clamp, esc, norm, plural, shuffle, pct, speak
+  });
+})();
+</script>
+<script>
+/* Словарь A1–A2: 300 самых нужных слов с переводом и примером.
+   Формат: [слово, перевод, часть речи, пример, перевод примера].
+   Меняешь список — запусти node tests/data-test.mjs. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const data = (E.data = E.data || {});
+
+  data.TOPICS = [
+    { id: 'basics', title: 'Базовое', words: [
+      ['hello', 'привет', 'межд.', 'Hello! How are you?', 'Привет! Как дела?'],
+      ['goodbye', 'до свидания', 'межд.', 'Goodbye, see you tomorrow!', 'До свидания, до завтра!'],
+      ['yes', 'да', 'част.', 'Yes, I am ready.', 'Да, я готов.'],
+      ['no', 'нет', 'част.', 'No, thank you.', 'Нет, спасибо.'],
+      ['please', 'пожалуйста', 'част.', 'One coffee, please.', 'Один кофе, пожалуйста.'],
+      ['thanks', 'спасибо', 'част.', 'Thanks for your help!', 'Спасибо за помощь!'],
+      ['sorry', 'извини(те)', 'межд.', 'Sorry, I am late.', 'Извини, я опоздал.'],
+      ['name', 'имя', 'сущ.', 'My name is Alex.', 'Меня зовут Алекс.'],
+      ['friend', 'друг', 'сущ.', 'She is my best friend.', 'Она моя лучшая подруга.'],
+      ['family', 'семья', 'сущ.', 'My family lives in a small town.', 'Моя семья живёт в маленьком городе.'],
+      ['people', 'люди', 'сущ.', 'Many people come here in summer.', 'Летом сюда приезжает много людей.'],
+      ['man', 'мужчина', 'сущ.', 'That man is my teacher.', 'Тот мужчина — мой учитель.'],
+      ['woman', 'женщина', 'сущ.', 'The woman is reading a book.', 'Женщина читает книгу.'],
+      ['child', 'ребёнок', 'сущ.', 'The child is playing outside.', 'Ребёнок играет на улице.'],
+      ['boy', 'мальчик', 'сущ.', 'The boy has a red ball.', 'У мальчика красный мяч.'],
+      ['girl', 'девочка', 'сущ.', 'The girl is drawing a cat.', 'Девочка рисует кошку.'],
+      ['house', 'дом', 'сущ.', 'They live in a big house.', 'Они живут в большом доме.'],
+      ['school', 'школа', 'сущ.', 'My school is near the park.', 'Моя школа рядом с парком.'],
+      ['life', 'жизнь', 'сущ.', 'Life is full of small joys.', 'Жизнь полна маленьких радостей.'],
+      ['world', 'мир', 'сущ.', 'I want to see the world.', 'Я хочу увидеть мир.']
+    ]},
+    { id: 'feelings', title: 'Чувства', words: [
+      ['love', 'любить', 'глаг.', 'I love my family.', 'Я люблю свою семью.'],
+      ['like', 'нравиться', 'глаг.', 'I like this song.', 'Мне нравится эта песня.'],
+      ['want', 'хотеть', 'глаг.', 'I want a cup of tea.', 'Я хочу чашку чая.'],
+      ['need', 'нуждаться', 'глаг.', 'We need more time.', 'Нам нужно больше времени.'],
+      ['feel', 'чувствовать', 'глаг.', 'I feel tired today.', 'Сегодня я чувствую усталость.'],
+      ['happy', 'счастливый', 'прил.', 'She looks very happy.', 'Она выглядит очень счастливой.'],
+      ['sad', 'грустный', 'прил.', 'Why are you sad?', 'Почему ты грустный?'],
+      ['angry', 'злой', 'прил.', 'He is angry with me.', 'Он злится на меня.'],
+      ['tired', 'усталый', 'прил.', 'I am tired after work.', 'Я устал после работы.'],
+      ['afraid', 'испуганный', 'прил.', 'The child is afraid of dogs.', 'Ребёнок боится собак.'],
+      ['bored', 'скучающий', 'прил.', 'I am bored at home.', 'Мне скучно дома.'],
+      ['proud', 'гордый', 'прил.', 'My parents are proud of me.', 'Мои родители гордятся мной.'],
+      ['worried', 'обеспокоенный', 'прил.', 'She is worried about the exam.', 'Она волнуется из-за экзамена.'],
+      ['calm', 'спокойный', 'прил.', 'Stay calm and breathe.', 'Оставайся спокойным и дыши.'],
+      ['kind', 'добрый', 'прил.', 'He is a kind person.', 'Он добрый человек.'],
+      ['funny', 'смешной', 'прил.', 'This is a funny story.', 'Это смешная история.'],
+      ['smart', 'умный', 'прил.', 'She is a smart student.', 'Она умная ученица.'],
+      ['shy', 'застенчивый', 'прил.', 'He is shy with new people.', 'Он стесняется новых людей.'],
+      ['friendly', 'дружелюбный', 'прил.', 'Our neighbours are friendly.', 'Наши соседи дружелюбные.'],
+      ['lonely', 'одинокий', 'прил.', 'I feel lonely in the evening.', 'Вечером я чувствую себя одиноким.']
+    ]},
+    { id: 'home', title: 'Дом', words: [
+      ['room', 'комната', 'сущ.', 'My room is small but cosy.', 'Моя комната маленькая, но уютная.'],
+      ['kitchen', 'кухня', 'сущ.', 'We cook in the kitchen.', 'Мы готовим на кухне.'],
+      ['bathroom', 'ванная', 'сущ.', 'The bathroom is next to my room.', 'Ванная рядом с моей комнатой.'],
+      ['bedroom', 'спальня', 'сущ.', 'The bedroom has a big window.', 'В спальне большое окно.'],
+      ['door', 'дверь', 'сущ.', 'Please close the door.', 'Пожалуйста, закрой дверь.'],
+      ['window', 'окно', 'сущ.', 'Open the window, it is hot.', 'Открой окно, жарко.'],
+      ['wall', 'стена', 'сущ.', 'There is a picture on the wall.', 'На стене висит картина.'],
+      ['floor', 'пол', 'сущ.', 'The cat is sleeping on the floor.', 'Кошка спит на полу.'],
+      ['table', 'стол', 'сущ.', 'Dinner is on the table.', 'Ужин на столе.'],
+      ['chair', 'стул', 'сущ.', 'Please sit on this chair.', 'Пожалуйста, сядь на этот стул.'],
+      ['bed', 'кровать', 'сущ.', 'My bed is very comfortable.', 'Моя кровать очень удобная.'],
+      ['sofa', 'диван', 'сущ.', 'We watch films on the sofa.', 'Мы смотрим фильмы на диване.'],
+      ['lamp', 'лампа', 'сущ.', 'Turn on the lamp, please.', 'Включи лампу, пожалуйста.'],
+      ['fridge', 'холодильник', 'сущ.', 'The milk is in the fridge.', 'Молоко в холодильнике.'],
+      ['mirror', 'зеркало', 'сущ.', 'She is looking in the mirror.', 'Она смотрит в зеркало.'],
+      ['key', 'ключ', 'сущ.', 'This key is for the front door.', 'Этот ключ от входной двери.'],
+      ['garden', 'сад', 'сущ.', 'We have flowers in the garden.', 'У нас в саду цветы.'],
+      ['comfortable', 'удобный', 'прил.', 'This chair is very comfortable.', 'Этот стул очень удобный.']
+    ]},
+    { id: 'food', title: 'Еда', words: [
+      ['food', 'еда', 'сущ.', 'The food here is very good.', 'Еда здесь очень хорошая.'],
+      ['water', 'вода', 'сущ.', 'Can I have some water?', 'Можно мне воды?'],
+      ['bread', 'хлеб', 'сущ.', 'I buy fresh bread every morning.', 'Я покупаю свежий хлеб каждое утро.'],
+      ['milk', 'молоко', 'сущ.', 'Do you drink milk?', 'Ты пьёшь молоко?'],
+      ['cheese', 'сыр', 'сущ.', 'I like cheese on my sandwich.', 'Я люблю сыр в бутерброде.'],
+      ['egg', 'яйцо', 'сущ.', 'I eat two eggs for breakfast.', 'На завтрак я ем два яйца.'],
+      ['meat', 'мясо', 'сущ.', 'We eat meat twice a week.', 'Мы едим мясо два раза в неделю.'],
+      ['fish', 'рыба', 'сущ.', 'The fish is fresh today.', 'Рыба сегодня свежая.'],
+      ['chicken', 'курица', 'сущ.', 'I cook chicken with rice.', 'Я готовлю курицу с рисом.'],
+      ['rice', 'рис', 'сущ.', 'We need more rice.', 'Нам нужно больше риса.'],
+      ['soup', 'суп', 'сущ.', 'The soup is hot.', 'Суп горячий.'],
+      ['salad', 'салат', 'сущ.', 'She makes a green salad.', 'Она делает зелёный салат.'],
+      ['fruit', 'фрукты', 'сущ.', 'I eat fruit every day.', 'Я ем фрукты каждый день.'],
+      ['apple', 'яблоко', 'сущ.', 'This apple is very sweet.', 'Это яблоко очень сладкое.'],
+      ['banana', 'банан', 'сущ.', 'The monkey is eating a banana.', 'Обезьяна ест банан.'],
+      ['orange', 'апельсин', 'сущ.', 'I drink orange juice in the morning.', 'Утром я пью апельсиновый сок.'],
+      ['potato', 'картофель', 'сущ.', 'My mother cooks potatoes for dinner.', 'Мама готовит картошку на ужин.'],
+      ['tomato', 'помидор', 'сущ.', 'I put a tomato in the salad.', 'Я кладу помидор в салат.'],
+      ['sugar', 'сахар', 'сущ.', 'Do you take sugar in your tea?', 'Ты добавляешь сахар в чай?'],
+      ['salt', 'соль', 'сущ.', 'There is too much salt in the soup.', 'В супе слишком много соли.'],
+      ['coffee', 'кофе', 'сущ.', 'I drink coffee without milk.', 'Я пью кофе без молока.'],
+      ['tea', 'чай', 'сущ.', "Let's have tea together.", 'Давай выпьем чаю вместе.'],
+      ['hungry', 'голодный', 'прил.', "I am hungry, let's eat.", 'Я голоден, давай поедим.'],
+      ['thirsty', 'испытывающий жажду', 'прил.', 'The children are thirsty after the game.', 'Дети хотят пить после игры.'],
+      ['delicious', 'очень вкусный', 'прил.', 'This cake is delicious!', 'Этот торт очень вкусный!'],
+      ['breakfast', 'завтрак', 'сущ.', "Breakfast is at eight o'clock.", 'Завтрак в восемь часов.'],
+      ['lunch', 'обед', 'сущ.', 'We have lunch at work.', 'Мы обедаем на работе.'],
+      ['dinner', 'ужин', 'сущ.', 'Dinner is ready.', 'Ужин готов.']
+    ]},
+    { id: 'city', title: 'Город', words: [
+      ['city', 'город', 'сущ.', 'This city is very big.', 'Этот город очень большой.'],
+      ['street', 'улица', 'сущ.', 'I live on Main Street.', 'Я живу на Главной улице.'],
+      ['road', 'дорога', 'сущ.', 'The road is closed today.', 'Дорога сегодня закрыта.'],
+      ['bus', 'автобус', 'сущ.', 'I go to work by bus.', 'Я езжу на работу на автобусе.'],
+      ['car', 'машина', 'сущ.', 'His car is old but fast.', 'Его машина старая, но быстрая.'],
+      ['train', 'поезд', 'сущ.', 'The train leaves at nine.', 'Поезд отправляется в девять.'],
+      ['bike', 'велосипед', 'сущ.', 'I ride my bike in the park.', 'Я катаюсь на велосипеде в парке.'],
+      ['taxi', 'такси', 'сущ.', "Let's take a taxi home.", 'Давай поедем домой на такси.'],
+      ['station', 'станция', 'сущ.', 'The station is five minutes away.', 'Станция в пяти минутах.'],
+      ['airport', 'аэропорт', 'сущ.', 'The airport is far from the city.', 'Аэропорт далеко от города.'],
+      ['shop', 'магазин', 'сущ.', 'There is a shop near my house.', 'Рядом с моим домом есть магазин.'],
+      ['market', 'рынок', 'сущ.', 'We buy vegetables at the market.', 'Мы покупаем овощи на рынке.'],
+      ['bank', 'банк', 'сущ.', 'The bank opens at nine.', 'Банк открывается в девять.'],
+      ['hospital', 'больница', 'сущ.', 'The hospital is on the left.', 'Больница слева.'],
+      ['pharmacy', 'аптека', 'сущ.', 'I need to go to the pharmacy.', 'Мне нужно зайти в аптеку.'],
+      ['park', 'парк', 'сущ.', 'Children play in the park.', 'Дети играют в парке.'],
+      ['bridge', 'мост', 'сущ.', 'The bridge is very old.', 'Мост очень старый.'],
+      ['corner', 'угол', 'сущ.', 'The shop is on the corner.', 'Магазин на углу.'],
+      ['near', 'рядом', 'предл.', 'My school is near the park.', 'Моя школа рядом с парком.'],
+      ['far', 'далеко', 'нареч.', 'The sea is not far from here.', 'Море недалеко отсюда.'],
+      ['left', 'левый', 'прил.', 'Turn left at the corner.', 'Поверни налево на углу.'],
+      ['right', 'правый', 'прил.', 'The bank is on the right.', 'Банк справа.']
+    ]},
+    { id: 'work', title: 'Работа и учёба', words: [
+      ['job', 'работа', 'сущ.', 'She has a new job.', 'У неё новая работа.'],
+      ['office', 'офис', 'сущ.', 'My office is in the city centre.', 'Мой офис в центре города.'],
+      ['boss', 'начальник', 'сущ.', 'My boss is very kind.', 'Мой начальник очень добрый.'],
+      ['colleague', 'коллега', 'сущ.', 'My colleague helps me a lot.', 'Коллега мне очень помогает.'],
+      ['meeting', 'встреча', 'сущ.', 'The meeting starts at ten.', 'Встреча начинается в десять.'],
+      ['money', 'деньги', 'сущ.', 'I need to save some money.', 'Мне нужно немного накопить денег.'],
+      ['salary', 'зарплата', 'сущ.', 'His salary is good.', 'У него хорошая зарплата.'],
+      ['task', 'задача', 'сущ.', 'This task is difficult.', 'Эта задача трудная.'],
+      ['project', 'проект', 'сущ.', 'We are working on a new project.', 'Мы работаем над новым проектом.'],
+      ['computer', 'компьютер', 'сущ.', 'I use a computer every day.', 'Я пользуюсь компьютером каждый день.'],
+      ['email', 'электронная почта', 'сущ.', 'I sent you an email.', 'Я отправил тебе письмо по электронной почте.'],
+      ['phone', 'телефон', 'сущ.', 'My phone is on the table.', 'Мой телефон на столе.'],
+      ['study', 'учиться', 'глаг.', 'I study English every evening.', 'Я занимаюсь английским каждый вечер.'],
+      ['learn', 'учить, узнавать', 'глаг.', 'I want to learn new words.', 'Я хочу учить новые слова.'],
+      ['teach', 'преподавать', 'глаг.', 'She teaches maths at school.', 'Она преподаёт математику в школе.'],
+      ['book', 'книга', 'сущ.', 'This book is very interesting.', 'Эта книга очень интересная.'],
+      ['lesson', 'урок', 'сущ.', 'Our English lesson is at five.', 'Наш урок английского в пять.'],
+      ['exam', 'экзамен', 'сущ.', 'I have an exam tomorrow.', 'У меня завтра экзамен.'],
+      ['question', 'вопрос', 'сущ.', 'Can I ask a question?', 'Можно задать вопрос?'],
+      ['language', 'язык', 'сущ.', 'English is a world language.', 'Английский — мировой язык.'],
+      ['word', 'слово', 'сущ.', 'I learn ten new words a day.', 'Я учу десять новых слов в день.']
+    ]},
+    { id: 'health', title: 'Здоровье', words: [
+      ['health', 'здоровье', 'сущ.', 'Health is more important than money.', 'Здоровье важнее денег.'],
+      ['doctor', 'врач', 'сущ.', 'I need to see a doctor.', 'Мне нужно сходить к врачу.'],
+      ['medicine', 'лекарство', 'сущ.', 'Take the medicine after food.', 'Принимай лекарство после еды.'],
+      ['pain', 'боль', 'сущ.', 'I have a pain in my back.', 'У меня боль в спине.'],
+      ['head', 'голова', 'сущ.', 'My head hurts.', 'У меня болит голова.'],
+      ['stomach', 'живот', 'сущ.', 'My stomach hurts after lunch.', 'У меня болит живот после обеда.'],
+      ['back', 'спина', 'сущ.', 'My back is tired.', 'У меня устала спина.'],
+      ['tooth', 'зуб', 'сущ.', 'This tooth hurts.', 'Этот зуб болит.'],
+      ['throat', 'горло', 'сущ.', 'I have a sore throat.', 'У меня болит горло.'],
+      ['fever', 'жар, температура', 'сущ.', 'The child has a fever.', 'У ребёнка температура.'],
+      ['cough', 'кашель', 'сущ.', 'I have a bad cough.', 'У меня сильный кашель.'],
+      ['sleep', 'сон, спать', 'сущ.', 'I need more sleep.', 'Мне нужно больше спать.'],
+      ['rest', 'отдых', 'сущ.', 'You need to rest.', 'Тебе нужно отдохнуть.'],
+      ['better', 'лучше', 'прил.', 'I feel better today.', 'Сегодня я чувствую себя лучше.'],
+      ['worse', 'хуже', 'прил.', 'My cough is worse at night.', 'Ночью кашель сильнее.'],
+      ['healthy', 'здоровый', 'прил.', 'Fruit is healthy food.', 'Фрукты — здоровая еда.'],
+      ['sick', 'больной', 'прил.', 'I am sick and stay at home.', 'Я болею и остаюсь дома.'],
+      ['strong', 'сильный', 'прил.', 'She is strong and healthy.', 'Она сильная и здоровая.']
+    ]},
+    { id: 'nature', title: 'Природа', words: [
+      ['weather', 'погода', 'сущ.', 'The weather is nice today.', 'Сегодня хорошая погода.'],
+      ['sun', 'солнце', 'сущ.', 'The sun is bright.', 'Солнце яркое.'],
+      ['rain', 'дождь', 'сущ.', 'I like the sound of rain.', 'Мне нравится шум дождя.'],
+      ['snow', 'снег', 'сущ.', 'There is snow on the roof.', 'На крыше снег.'],
+      ['wind', 'ветер', 'сущ.', 'The wind is cold today.', 'Сегодня холодный ветер.'],
+      ['cloud', 'облако', 'сущ.', 'There is one white cloud in the sky.', 'На небе одно белое облако.'],
+      ['sky', 'небо', 'сущ.', 'The sky is blue.', 'Небо синее.'],
+      ['tree', 'дерево', 'сущ.', 'There is a tall tree in the garden.', 'В саду высокое дерево.'],
+      ['flower', 'цветок', 'сущ.', 'This flower smells nice.', 'Этот цветок приятно пахнет.'],
+      ['grass', 'трава', 'сущ.', 'The grass is green in summer.', 'Летом трава зелёная.'],
+      ['river', 'река', 'сущ.', 'The river is deep here.', 'Здесь река глубокая.'],
+      ['sea', 'море', 'сущ.', 'We swim in the sea every summer.', 'Каждое лето мы купаемся в море.'],
+      ['mountain', 'гора', 'сущ.', 'The mountain is covered with snow.', 'Гора покрыта снегом.'],
+      ['forest', 'лес', 'сущ.', 'We walk in the forest on Sundays.', 'По воскресеньям мы гуляем в лесу.'],
+      ['animal', 'животное', 'сущ.', 'The fox is a wild animal.', 'Лиса — дикое животное.'],
+      ['bird', 'птица', 'сущ.', 'A bird is singing outside.', 'Снаружи поёт птица.'],
+      ['cat', 'кошка', 'сущ.', 'My cat sleeps all day.', 'Моя кошка спит весь день.'],
+      ['dog', 'собака', 'сущ.', 'The dog wants to play.', 'Собака хочет играть.'],
+      ['warm', 'тёплый', 'прил.', 'The water is warm.', 'Вода тёплая.'],
+      ['cool', 'прохладный', 'прил.', 'The evening is cool.', 'Вечер прохладный.']
+    ]},
+    { id: 'actions', title: 'Действия', words: [
+      ['go', 'идти', 'глаг.', 'I go to school by bus.', 'Я езжу в школу на автобусе.'],
+      ['come', 'приходить', 'глаг.', 'Come here, please.', 'Подойди сюда, пожалуйста.'],
+      ['do', 'делать', 'глаг.', 'What do you do in the evening?', 'Что ты делаешь вечером?'],
+      ['make', 'делать, создавать', 'глаг.', 'I make tea for my mother.', 'Я делаю чай для мамы.'],
+      ['say', 'говорить', 'глаг.', 'What did you say?', 'Что ты сказал?'],
+      ['tell', 'рассказывать', 'глаг.', 'Tell me about your day.', 'Расскажи мне о своём дне.'],
+      ['speak', 'разговаривать', 'глаг.', 'I speak a little English.', 'Я немного говорю по-английски.'],
+      ['ask', 'спрашивать', 'глаг.', 'You can ask me anything.', 'Ты можешь спросить меня о чём угодно.'],
+      ['give', 'давать', 'глаг.', 'Give me your hand.', 'Дай мне руку.'],
+      ['take', 'брать', 'глаг.', 'Take an umbrella, it is raining.', 'Возьми зонт, идёт дождь.'],
+      ['get', 'получать', 'глаг.', 'I got a letter today.', 'Сегодня я получил письмо.'],
+      ['put', 'класть', 'глаг.', 'Put the book on the table.', 'Положи книгу на стол.'],
+      ['see', 'видеть', 'глаг.', 'I can see the sea from my window.', 'Из окна я вижу море.'],
+      ['look', 'смотреть', 'глаг.', 'Look at this photo!', 'Посмотри на эту фотографию!'],
+      ['hear', 'слышать', 'глаг.', 'I hear music next door.', 'Я слышу музыку за стеной.'],
+      ['listen', 'слушать', 'глаг.', 'I listen to music in the morning.', 'Утром я слушаю музыку.'],
+      ['read', 'читать', 'глаг.', 'I read before sleep.', 'Я читаю перед сном.'],
+      ['write', 'писать', 'глаг.', 'Write your name here.', 'Напиши здесь своё имя.'],
+      ['run', 'бегать', 'глаг.', 'I run in the park every day.', 'Я бегаю в парке каждый день.'],
+      ['walk', 'гулять', 'глаг.', 'We walk after dinner.', 'Мы гуляем после ужина.'],
+      ['sit', 'сидеть', 'глаг.', 'Please sit down.', 'Пожалуйста, садись.'],
+      ['stand', 'стоять', 'глаг.', "Don't stand in the rain.", 'Не стой под дождём.'],
+      ['open', 'открывать', 'глаг.', 'Open the window, please.', 'Открой окно, пожалуйста.'],
+      ['close', 'закрывать', 'глаг.', 'Close the door, please.', 'Закрой дверь, пожалуйста.'],
+      ['buy', 'покупать', 'глаг.', 'I buy milk every day.', 'Я каждый день покупаю молоко.'],
+      ['sell', 'продавать', 'глаг.', 'They sell fresh bread here.', 'Здесь продают свежий хлеб.'],
+      ['eat', 'есть', 'глаг.', 'We eat dinner at seven.', 'Мы ужинаем в семь.'],
+      ['drink', 'пить', 'глаг.', 'I drink a lot of water.', 'Я пью много воды.'],
+      ['wait', 'ждать', 'глаг.', 'Wait for me, please.', 'Подожди меня, пожалуйста.'],
+      ['try', 'пытаться, пробовать', 'глаг.', 'Try this soup, it is delicious.', 'Попробуй этот суп, он очень вкусный.'],
+      ['start', 'начинать', 'глаг.', 'The film starts at eight.', 'Фильм начинается в восемь.'],
+      ['finish', 'заканчивать', 'глаг.', 'I finish work at six.', 'Я заканчиваю работу в шесть.'],
+      ['find', 'находить', 'глаг.', "I can't find my keys.", 'Я не могу найти свои ключи.'],
+      ['lose', 'терять', 'глаг.', "Don't lose your ticket.", 'Не потеряй свой билет.'],
+      ['win', 'побеждать', 'глаг.', 'I hope we win the game.', 'Надеюсь, мы победим в игре.'],
+      ['play', 'играть', 'глаг.', 'Children play in the yard.', 'Дети играют во дворе.'],
+      ['call', 'звонить', 'глаг.', 'Call me in the evening.', 'Позвони мне вечером.']
+    ]},
+    { id: 'describe', title: 'Качества', words: [
+      ['big', 'большой', 'прил.', 'They live in a big house.', 'Они живут в большом доме.'],
+      ['small', 'маленький', 'прил.', 'I have a small bag.', 'У меня маленькая сумка.'],
+      ['long', 'длинный', 'прил.', 'It is a long journey.', 'Это долгая поездка.'],
+      ['short', 'короткий', 'прил.', 'The days are short in winter.', 'Зимой дни короткие.'],
+      ['high', 'высокий', 'прил.', 'The wall is very high.', 'Стена очень высокая.'],
+      ['low', 'низкий', 'прил.', 'The table is too low.', 'Стол слишком низкий.'],
+      ['new', 'новый', 'прил.', 'I have a new phone.', 'У меня новый телефон.'],
+      ['old', 'старый', 'прил.', 'This is an old photo.', 'Это старая фотография.'],
+      ['young', 'молодой', 'прил.', 'She is young and happy.', 'Она молодая и счастливая.'],
+      ['good', 'хороший', 'прил.', 'This is a good idea.', 'Это хорошая идея.'],
+      ['bad', 'плохой', 'прил.', 'The weather is bad today.', 'Сегодня плохая погода.'],
+      ['easy', 'лёгкий', 'прил.', 'The test was easy.', 'Тест был лёгким.'],
+      ['difficult', 'трудный', 'прил.', 'This word is difficult to say.', 'Это слово трудно произнести.'],
+      ['fast', 'быстрый', 'прил.', 'This train is very fast.', 'Этот поезд очень быстрый.'],
+      ['slow', 'медленный', 'прил.', 'The internet is slow today.', 'Сегодня медленный интернет.'],
+      ['beautiful', 'красивый', 'прил.', 'The park is beautiful in autumn.', 'Осенью парк красивый.'],
+      ['weak', 'слабый', 'прил.', 'I feel weak after the fever.', 'После температуры я чувствую слабость.'],
+      ['rich', 'богатый', 'прил.', 'He is a rich man.', 'Он богатый человек.'],
+      ['poor', 'бедный', 'прил.', 'They were poor but happy.', 'Они были бедными, но счастливыми.'],
+      ['cheap', 'дешёвый', 'прил.', 'This coffee is cheap.', 'Этот кофе дешёвый.'],
+      ['expensive', 'дорогой', 'прил.', 'That car is too expensive.', 'Та машина слишком дорогая.'],
+      ['important', 'важный', 'прил.', 'Sleep is important for health.', 'Сон важен для здоровья.'],
+      ['interesting', 'интересный', 'прил.', 'The book is very interesting.', 'Книга очень интересная.'],
+      ['boring', 'скучный', 'прил.', 'The lesson was boring.', 'Урок был скучным.'],
+      ['quiet', 'тихий', 'прил.', 'The street is quiet at night.', 'Ночью улица тихая.'],
+      ['loud', 'громкий', 'прил.', 'The music is too loud.', 'Музыка слишком громкая.'],
+      ['bright', 'яркий', 'прил.', 'The sun is bright today.', 'Сегодня яркое солнце.'],
+      ['dark', 'тёмный', 'прил.', 'It is dark outside.', 'На улице темно.'],
+      ['heavy', 'тяжёлый', 'прил.', 'This bag is heavy.', 'Эта сумка тяжёлая.'],
+      ['full', 'полный', 'прил.', 'The bus is full.', 'Автобус полный.'],
+      ['empty', 'пустой', 'прил.', 'The street is empty.', 'Улица пустая.'],
+      ['free', 'свободный', 'прил.', 'Are you free tonight?', 'Ты свободен сегодня вечером?'],
+      ['busy', 'занятый', 'прил.', 'I am busy at work.', 'Я занят на работе.']
+    ]},
+    { id: 'time', title: 'Время', words: [
+      ['time', 'время', 'сущ.', 'What time is it?', 'Который час?'],
+      ['day', 'день', 'сущ.', 'Have a nice day!', 'Хорошего дня!'],
+      ['week', 'неделя', 'сущ.', 'I work five days a week.', 'Я работаю пять дней в неделю.'],
+      ['month', 'месяц', 'сущ.', 'February is a short month.', 'Февраль — короткий месяц.'],
+      ['year', 'год', 'сущ.', 'Happy New Year!', 'С Новым годом!'],
+      ['hour', 'час', 'сущ.', 'The film is two hours long.', 'Фильм длится два часа.'],
+      ['minute', 'минута', 'сущ.', 'Wait a minute, please.', 'Подожди минуту, пожалуйста.'],
+      ['morning', 'утро', 'сущ.', 'I drink coffee in the morning.', 'Утром я пью кофе.'],
+      ['afternoon', 'время после полудня', 'сущ.', 'We meet in the afternoon.', 'Мы встречаемся после обеда.'],
+      ['evening', 'вечер', 'сущ.', 'I read in the evening.', 'Вечером я читаю.'],
+      ['night', 'ночь', 'сущ.', 'I sleep well at night.', 'Ночью я хорошо сплю.'],
+      ['today', 'сегодня', 'нареч.', 'Today is my birthday.', 'Сегодня мой день рождения.'],
+      ['tomorrow', 'завтра', 'нареч.', 'See you tomorrow!', 'До завтра!'],
+      ['yesterday', 'вчера', 'нареч.', 'Yesterday was a busy day.', 'Вчера был насыщенный день.'],
+      ['now', 'сейчас', 'нареч.', 'I am busy now.', 'Сейчас я занят.'],
+      ['later', 'позже', 'нареч.', 'We can talk later.', 'Мы можем поговорить позже.'],
+      ['early', 'рано', 'нареч.', 'I get up early.', 'Я встаю рано.'],
+      ['late', 'поздно', 'нареч.', 'Sorry, I am late.', 'Извини, я опоздал.'],
+      ['always', 'всегда', 'нареч.', 'She is always kind.', 'Она всегда добрая.'],
+      ['often', 'часто', 'нареч.', 'We often walk here.', 'Мы часто здесь гуляем.'],
+      ['sometimes', 'иногда', 'нареч.', 'Sometimes I cook dinner.', 'Иногда я готовлю ужин.'],
+      ['never', 'никогда', 'нареч.', 'I never drink coffee at night.', 'Я никогда не пью кофе на ночь.'],
+      ['soon', 'скоро', 'нареч.', 'The train will come soon.', 'Поезд скоро придёт.']
+    ]},
+    { id: 'travel', title: 'Путешествия', words: [
+      ['travel', 'путешествовать', 'глаг.', 'I love to travel by train.', 'Я люблю путешествовать на поезде.'],
+      ['trip', 'поездка', 'сущ.', 'Our trip was wonderful.', 'Наша поездка была замечательной.'],
+      ['ticket', 'билет', 'сущ.', 'I bought two tickets.', 'Я купил два билета.'],
+      ['passport', 'паспорт', 'сущ.', "Don't forget your passport.", 'Не забудь паспорт.'],
+      ['luggage', 'багаж', 'сущ.', 'Where is my luggage?', 'Где мой багаж?'],
+      ['hotel', 'отель', 'сущ.', 'The hotel is near the beach.', 'Отель рядом с пляжем.'],
+      ['map', 'карта', 'сущ.', "Let's look at the map.", 'Давай посмотрим на карту.'],
+      ['beach', 'пляж', 'сущ.', 'We go to the beach in summer.', 'Летом мы ходим на пляж.'],
+      ['holiday', 'отпуск', 'сущ.', 'We have a holiday in July.', 'В июле у нас отпуск.'],
+      ['suitcase', 'чемодан', 'сущ.', 'My suitcase is very heavy.', 'Мой чемодан очень тяжёлый.'],
+      ['flight', 'рейс, полёт', 'сущ.', 'Our flight is at six.', 'Наш рейс в шесть.'],
+      ['arrive', 'прибывать', 'глаг.', 'We arrive at ten in the morning.', 'Мы прибываем в десять утра.'],
+      ['leave', 'уезжать', 'глаг.', 'The train leaves at five.', 'Поезд уходит в пять.'],
+      ['abroad', 'за границей', 'нареч.', 'She studies abroad.', 'Она учится за границей.'],
+      ['tourist', 'турист', 'сущ.', 'Many tourists visit this city.', 'Многие туристы посещают этот город.'],
+      ['guide', 'гид', 'сущ.', 'Our guide speaks three languages.', 'Наш гид говорит на трёх языках.'],
+      ['photo', 'фотография', 'сущ.', 'I took a photo of the sea.', 'Я сфотографировал море.']
+    ]},
+    { id: 'tech', title: 'Техника', words: [
+      ['internet', 'интернет', 'сущ.', 'The internet is slow today.', 'Сегодня медленный интернет.'],
+      ['website', 'сайт', 'сущ.', 'This website helps me study.', 'Этот сайт помогает мне учиться.'],
+      ['message', 'сообщение', 'сущ.', 'I got your message.', 'Я получил твоё сообщение.'],
+      ['camera', 'камера', 'сущ.', 'My phone has a good camera.', 'У моего телефона хорошая камера.'],
+      ['screen', 'экран', 'сущ.', 'The screen is too bright.', 'Экран слишком яркий.'],
+      ['battery', 'батарея', 'сущ.', 'My battery is almost empty.', 'Моя батарея почти разряжена.'],
+      ['password', 'пароль', 'сущ.', 'I forgot my password.', 'Я забыл свой пароль.'],
+      ['app', 'приложение', 'сущ.', 'This app is very useful.', 'Это приложение очень полезное.'],
+      ['news', 'новости', 'сущ.', 'I read the news in the morning.', 'Утром я читаю новости.'],
+      ['video', 'видео', 'сущ.', 'The video is short.', 'Видео короткое.'],
+      ['music', 'музыка', 'сущ.', 'I listen to music every day.', 'Я слушаю музыку каждый день.'],
+      ['movie', 'фильм', 'сущ.', 'We watched a good movie.', 'Мы посмотрели хороший фильм.'],
+      ['game', 'игра', 'сущ.', 'This game is fun.', 'Эта игра весёлая.'],
+      ['wifi', 'вайфай', 'сущ.', 'Is there wifi in the hotel?', 'В отеле есть вайфай?']
+    ]},
+    { id: 'shopping', title: 'Покупки', words: [
+      ['price', 'цена', 'сущ.', 'The price is too high.', 'Цена слишком высокая.'],
+      ['cost', 'стоить', 'глаг.', 'How much does it cost?', 'Сколько это стоит?'],
+      ['pay', 'платить', 'глаг.', 'Can I pay by card?', 'Можно оплатить картой?'],
+      ['card', 'карточка', 'сущ.', 'I pay with my card.', 'Я плачу картой.'],
+      ['cash', 'наличные', 'сущ.', 'I have no cash.', 'У меня нет наличных.'],
+      ['change', 'сдача', 'сущ.', 'Keep the change.', 'Сдачу оставьте себе.'],
+      ['sale', 'распродажа', 'сущ.', 'The shop has a big sale.', 'В магазине большая распродажа.'],
+      ['size', 'размер', 'сущ.', 'What size do you need?', 'Какой размер тебе нужен?'],
+      ['clothes', 'одежда', 'сущ.', 'I need new clothes for winter.', 'Мне нужна новая зимняя одежда.'],
+      ['shoes', 'обувь', 'сущ.', 'These shoes are comfortable.', 'Эта обувь удобная.'],
+      ['shirt', 'рубашка', 'сущ.', 'He wears a white shirt.', 'Он носит белую рубашку.'],
+      ['dress', 'платье', 'сущ.', 'She bought a red dress.', 'Она купила красное платье.'],
+      ['receipt', 'чек', 'сущ.', 'Keep your receipt.', 'Сохрани свой чек.'],
+      ['queue', 'очередь', 'сущ.', 'There is a long queue at the shop.', 'В магазине длинная очередь.']
+    ]}
+  ];
+
+  /** Плоский список слов: {en, ru, pos, topic, ex, exRu}. */
+  data.WORDS = [];
+  data.TOPICS.forEach(topic => {
+    topic.words.forEach(item => {
+      data.WORDS.push({
+        en: item[0],
+        ru: item[1],
+        pos: item[2],
+        topic: topic.id,
+        ex: item[3],
+        exRu: item[4]
+      });
+    });
+  });
+
+  data.byWord = {};
+  data.WORDS.forEach(w => { data.byWord[w.en.toLowerCase()] = w; });
+})();
+</script>
+<script>
+/* Грамматика A1–A2: 11 тем по 6 вопросов с объяснениями.
+   Формат: { q: вопрос, options: [...], a: индекс верного, why: объяснение }. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const data = (E.data = E.data || {});
+
+  data.GRAMMAR = [
+    { id: 'present-simple', title: 'Present Simple', sub: 'что происходит обычно', questions: [
+      { q: 'She ___ to work by bus every day.', options: ['go', 'goes', 'going'], a: 1, why: 'He / she / it → глагол с -s: she goes.' },
+      { q: 'They ___ coffee in the morning.', options: ['drink', 'drinks', 'drinking'], a: 0, why: 'С they / we / I глагол без -s: they drink.' },
+      { q: '___ you like fish?', options: ['Do', 'Does', 'Are'], a: 0, why: 'Вопрос с you / we / they начинается с Do.' },
+      { q: "He ___ like tea.", options: ["don't", "doesn't", "isn't"], a: 1, why: 'Отрицание с he / she / it: doesn\'t + глагол.' },
+      { q: 'My sister ___ TV every evening.', options: ['watch', 'watches', 'watching'], a: 1, why: 'My sister = she → watches (окончание -es после ch).' },
+      { q: 'We ___ to the park on Sundays.', options: ['go', 'goes', 'going'], a: 0, why: 'С we глагол без окончания: we go.' }
+    ]},
+    { id: 'present-continuous', title: 'Present Continuous', sub: 'что происходит прямо сейчас', questions: [
+      { q: 'I ___ reading a book now.', options: ['am', 'is', 'are'], a: 0, why: 'I → am + глагол с -ing.' },
+      { q: 'She ___ cooking dinner.', options: ['am', 'is', 'are'], a: 1, why: 'She → is + cooking.' },
+      { q: 'They ___ playing football.', options: ['am', 'is', 'are'], a: 2, why: 'They → are + playing.' },
+      { q: 'Look! It ___ raining.', options: ['is', 'are', 'be'], a: 0, why: 'It → is. «Look!» — сигнал, что действие идёт сейчас.' },
+      { q: 'What ___ you doing?', options: ['are', 'is', 'do'], a: 0, why: 'Вопрос: what are you doing?' },
+      { q: 'He is ___ a shower.', options: ['take', 'takes', 'taking'], a: 2, why: 'После is нужна форма -ing: is taking.' }
+    ]},
+    { id: 'past-simple', title: 'Past Simple', sub: 'что было в прошлом', questions: [
+      { q: 'I ___ to the cinema yesterday.', options: ['go', 'went', 'going'], a: 1, why: 'Past Simple от go — went.' },
+      { q: 'She ___ a new dress last week.', options: ['buy', 'bought', 'buys'], a: 1, why: 'Past Simple от buy — bought.' },
+      { q: 'They ___ at home last night.', options: ['was', 'were', 'are'], a: 1, why: 'They → were.' },
+      { q: '___ you see him yesterday?', options: ['Do', 'Did', 'Does'], a: 1, why: 'Вопрос о прошлом: Did you see…?' },
+      { q: "We ___ watch TV last night.", options: ["don't", "didn't", "doesn't"], a: 1, why: 'Отрицание в прошлом: didn\'t + глагол.' },
+      { q: 'He ___ breakfast at eight.', options: ['eat', 'ate', 'eaten'], a: 1, why: 'Past Simple от eat — ate.' }
+    ]},
+    { id: 'articles', title: 'Артикли', sub: 'a, an или the', questions: [
+      { q: 'I need ___ umbrella.', options: ['a', 'an', 'the'], a: 1, why: 'An — перед гласным звуком: an umbrella.' },
+      { q: 'She is ___ teacher.', options: ['a', 'an', 'the'], a: 0, why: 'О профессии: she is a teacher.' },
+      { q: '___ sun is bright today.', options: ['A', 'An', 'The'], a: 2, why: 'Солнце одно — the sun.' },
+      { q: 'I have ___ apple and ___ banana.', options: ['an, a', 'a, an', 'the, the'], a: 0, why: 'an apple (гласный), a banana (согласный).' },
+      { q: 'He plays ___ guitar.', options: ['a', 'an', 'the'], a: 2, why: 'С музыкальными инструментами: play the guitar.' },
+      { q: 'There is ___ cat on the sofa.', options: ['a', 'an', 'the'], a: 0, why: 'Первое упоминание: a cat.' }
+    ]},
+    { id: 'plurals', title: 'Множественное число', sub: 'один — много', questions: [
+      { q: 'One child, two ___.', options: ['childs', 'children', 'childes'], a: 1, why: 'Child → children (исключение).' },
+      { q: 'One woman, three ___.', options: ['womans', 'women', 'womens'], a: 1, why: 'Woman → women (исключение).' },
+      { q: 'One box, two ___.', options: ['boxs', 'boxes', 'box'], a: 1, why: 'После -x добавляем -es: boxes.' },
+      { q: 'One city, two ___.', options: ['citys', 'cities', 'cityes'], a: 1, why: 'Согласная + y → -ies: cities.' },
+      { q: 'One foot, two ___.', options: ['foots', 'feet', 'feets'], a: 1, why: 'Foot → feet (исключение).' },
+      { q: 'One book, two ___.', options: ['book', 'books', 'bookes'], a: 1, why: 'Обычное слово: book → books.' }
+    ]},
+    { id: 'comparisons', title: 'Сравнения', sub: 'больше, лучше, самый', questions: [
+      { q: 'This book is ___ than that one.', options: ['interesting', 'more interesting', 'most interesting'], a: 1, why: 'Длинное прилагательное: more interesting than.' },
+      { q: 'My car is ___ than yours.', options: ['fast', 'faster', 'fastest'], a: 1, why: 'Короткое прилагательное: fast → faster than.' },
+      { q: 'She is the ___ student in the class.', options: ['good', 'better', 'best'], a: 2, why: 'Превосходная степень: the best.' },
+      { q: 'Today is ___ than yesterday.', options: ['cold', 'colder', 'coldest'], a: 1, why: 'Сравнение: colder than.' },
+      { q: 'This is the ___ film I have seen.', options: ['bad', 'worse', 'worst'], a: 2, why: 'Bad → worse → the worst.' },
+      { q: 'My bag is ___ than yours.', options: ['heavy', 'heavier', 'heaviest'], a: 1, why: 'Тяжёлый: heavy → heavier (y → i).' }
+    ]},
+    { id: 'prepositions', title: 'Предлоги', sub: 'in, on, at', questions: [
+      { q: "I get up ___ seven o'clock.", options: ['in', 'on', 'at'], a: 2, why: 'At — с точным временем: at seven.' },
+      { q: 'We meet ___ Monday.', options: ['in', 'on', 'at'], a: 1, why: 'On — с днями недели: on Monday.' },
+      { q: 'My birthday is ___ May.', options: ['in', 'on', 'at'], a: 0, why: 'In — с месяцами: in May.' },
+      { q: 'The book is ___ the table.', options: ['in', 'on', 'at'], a: 1, why: 'На поверхности — on the table.' },
+      { q: 'She lives ___ London.', options: ['in', 'on', 'at'], a: 0, why: 'В городе — in London.' },
+      { q: 'See you ___ the evening.', options: ['in', 'on', 'at'], a: 0, why: 'In the morning / in the evening.' }
+    ]},
+    { id: 'pronouns', title: 'Местоимения', sub: 'my, your, his, her…', questions: [
+      { q: 'This is my sister. ___ name is Anna.', options: ['His', 'Her', 'Their'], a: 1, why: 'Sister — она: her name.' },
+      { q: 'I have a dog. ___ name is Rex.', options: ["It's", 'Its', 'His'], a: 1, why: 'Its — притяжательное «его/её» для предметов и животных.' },
+      { q: 'These are my friends. ___ names are Tom and Bob.', options: ['His', 'Her', 'Their'], a: 2, why: 'Друзья — они: their names.' },
+      { q: 'Can you help ___?', options: ['I', 'me', 'my'], a: 1, why: 'После глагола — me.' },
+      { q: '___ is my brother.', options: ['He', 'Him', 'His'], a: 0, why: 'Подлежащее — he.' },
+      { q: 'We like ___ teacher.', options: ['we', 'us', 'our'], a: 2, why: 'Перед существительным — our teacher.' }
+    ]},
+    { id: 'quantifiers', title: 'Some, any, much, many', sub: 'сколько и какие', questions: [
+      { q: 'I have ___ apples.', options: ['some', 'any', 'a'], a: 0, why: 'Some — в утвердительных предложениях.' },
+      { q: 'Do you have ___ milk?', options: ['some', 'any', 'a'], a: 1, why: 'Any — в вопросах и отрицаниях.' },
+      { q: 'How ___ money do you need?', options: ['many', 'much', 'a'], a: 1, why: 'Money не считается — how much.' },
+      { q: 'How ___ books are on the table?', options: ['many', 'much', 'some'], a: 0, why: 'Books считаются — how many.' },
+      { q: "There isn't ___ bread.", options: ['some', 'any', 'many'], a: 1, why: 'Отрицание: not any bread.' },
+      { q: 'There ___ some water in the glass.', options: ['is', 'are', 'have'], a: 0, why: 'Water — неисчисляемое: there is.' }
+    ]},
+    { id: 'future', title: 'Будущее время', sub: 'will и going to', questions: [
+      { q: 'I ___ help you tomorrow.', options: ['will', 'am', 'was'], a: 0, why: 'Решение или обещание: will help.' },
+      { q: 'Look at the clouds! It ___ rain.', options: ['is going to', 'will', 'was'], a: 0, why: 'Предсказание по признакам: is going to rain.' },
+      { q: 'She ___ visit her grandmother next week.', options: ['will', 'was', 'did'], a: 0, why: 'Будущее: will visit.' },
+      { q: 'We are ___ to travel in summer.', options: ['go', 'going', 'went'], a: 1, why: 'Конструкция: be going to + глагол.' },
+      { q: '___ you come to my party?', options: ['Will', 'Do', 'Did'], a: 0, why: 'Вопрос о будущем: Will you come…?' },
+      { q: 'They ___ buy a new car next year.', options: ['will', 'was', 'are'], a: 0, why: 'Next year — будущее: will buy.' }
+    ]},
+    { id: 'questions', title: 'Вопросы', sub: 'what, where, when, who…', questions: [
+      { q: '___ is your name?', options: ['What', 'Who', 'Where'], a: 0, why: 'What is your name? — «Как тебя зовут?»' },
+      { q: '___ do you live?', options: ['Where', 'What', 'When'], a: 0, why: 'Where — где.' },
+      { q: '___ old are you?', options: ['How', 'What', 'Who'], a: 0, why: 'How old are you? — «Сколько тебе лет?»' },
+      { q: '___ is that man?', options: ['Who', 'Where', 'When'], a: 0, why: 'Who — кто.' },
+      { q: '___ do you get up?', options: ['When', 'What', 'Who'], a: 0, why: 'When — когда.' },
+      { q: '___ are you sad?', options: ['Why', 'Who', 'Where'], a: 0, why: 'Why — почему.' }
+    ]}
+  ];
+
+  data.GRAMMAR_TOPIC = {};
+  data.GRAMMAR.forEach(t => { data.GRAMMAR_TOPIC[t.id] = t; });
+})();
+</script>
+<script>
+/* Интервальное повторение (упрощённый SM-2 / коробки Лейтнера).
+   Чистая логика без DOM — её проверяет tests/srs-test.mjs. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const U = E.util;
+  const srs = (E.srs = {});
+
+  /** Интервалы в днях по «коробкам»: после 1-го верного ответа — 1 день и т.д. */
+  srs.DAYS = [0, 1, 3, 7, 14, 30, 60, 120];
+  srs.MAX_BOX = srs.DAYS.length - 1;
+
+  /** Новая карточка. */
+  srs.fresh = function (today) {
+    return { box: 0, due: today || U.todayISO(), seen: 0, right: 0, wrong: 0, lapses: 0, last: null };
+  };
+
+  /** Красная кнопка «Не помню»: слово возвращается сегодня и теряет прогресс. */
+  srs.again = function (p, today) {
+    const n = Object.assign({}, p);
+    n.box = 0;
+    n.due = today;
+    n.seen = (p.seen || 0) + 1;
+    n.wrong = (p.wrong || 0) + 1;
+    n.lapses = (p.lapses || 0) + 1;
+    n.last = today;
+    return n;
+  };
+
+  /** Жёлтая кнопка «С трудом»: остаёмся на месте, повтор через короткий срок. */
+  srs.hard = function (p, today) {
+    const n = Object.assign({}, p);
+    const box = Math.max(1, p.box || 0);
+    const base = srs.DAYS[box] || 1;
+    const interval = Math.max(1, Math.round(base * 0.6));
+    n.box = box;
+    n.due = U.addDays(today, interval);
+    n.seen = (p.seen || 0) + 1;
+    n.right = (p.right || 0) + 1;
+    n.last = today;
+    return n;
+  };
+
+  /** Зелёная кнопка «Знаю»: поднимаемся на коробку выше. */
+  srs.good = function (p, today) {
+    const n = Object.assign({}, p);
+    const box = Math.min(srs.MAX_BOX, (p.box || 0) + 1);
+    n.box = box;
+    n.due = U.addDays(today, srs.DAYS[box]);
+    n.seen = (p.seen || 0) + 1;
+    n.right = (p.right || 0) + 1;
+    n.last = today;
+    return n;
+  };
+
+  /** Один ответ: rating = 'again' | 'hard' | 'good'. */
+  srs.review = function (p, rating, today) {
+    const date = today || U.todayISO();
+    if (rating === 'again') return srs.again(p, date);
+    if (rating === 'hard') return srs.hard(p, date);
+    return srs.good(p, date);
+  };
+
+  /** Сколько дней осталось до повторения (0 — сегодня или просрочено). */
+  srs.daysUntil = function (p, today) {
+    if (!p || !p.due) return 0;
+    return Math.max(0, U.daysBetween(today || U.todayISO(), p.due));
+  };
+
+  /** Понятная подпись срока. */
+  srs.whenLabel = function (p, today) {
+    const d = srs.daysUntil(p, today);
+    if (d === 0) return 'сегодня';
+    if (d === 1) return 'завтра';
+    if (d < 5) return 'через ' + d + ' дня';
+    return 'через ' + d + ' дней';
+  };
+})();
+</script>
+<script>
+/* Хранилище: localStorage, прогресс слов и грамматики, статистика, бэкап.
+   Все данные — только на телефоне, ключ english.v1. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const U = E.util;
+  const srs = E.srs;
+  const data = E.data;
+  const store = (E.store = {});
+
+  const KEY = 'english.v1';
+  const BACKUP_APP = 'english-cards';
+
+  let state = null;
+  let lastSaveOk = true;
+
+  function hasLS() {
+    try { return typeof window !== 'undefined' && !!window.localStorage; } catch (e) { return false; }
+  }
+
+  function readRaw() {
+    if (hasLS()) {
+      try { return localStorage.getItem(KEY); } catch (e) { /* приватный режим */ }
+    }
+    return store._mem || null;
+  }
+
+  function writeRaw(str) {
+    store._mem = str;
+    if (!hasLS()) return true;
+    try {
+      localStorage.setItem(KEY, str);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function int(v, def, min, max) {
+    const n = Math.round(Number(v));
+    if (!isFinite(n)) return def;
+    return U.clamp(n, min, max);
+  }
+
+  function defaults() {
+    return {
+      v: 1,
+      createdAt: U.todayISO(),
+      settings: { goal: 10, sound: true, autoSpeak: true, theme: 'auto' },
+      words: {},
+      grammar: {},
+      days: {}
+    };
+  }
+
+  /** Приводит любые данные из хранилища/бэкапа к безопасному виду. */
+  function migrate(raw) {
+    const out = defaults();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+
+    const st = raw.settings;
+    if (st && typeof st === 'object' && !Array.isArray(st)) {
+      const goal = int(st.goal, 10, 5, 30);
+      out.settings.goal = [5, 10, 15, 20, 30].includes(goal) ? goal : 10;
+      out.settings.sound = st.sound !== false;
+      out.settings.autoSpeak = st.autoSpeak !== false;
+      out.settings.theme = ['auto', 'light', 'dark'].includes(st.theme) ? st.theme : 'auto';
+    }
+    if (U.isISODate(raw.createdAt)) out.createdAt = raw.createdAt;
+
+    if (raw.words && typeof raw.words === 'object' && !Array.isArray(raw.words)) {
+      Object.keys(raw.words).forEach(en => {
+        const w = data.byWord[String(en).toLowerCase()];
+        const p = raw.words[en];
+        if (!w || !p || typeof p !== 'object' || Array.isArray(p)) return;
+        out.words[w.en] = {
+          box: int(p.box, 0, 0, srs.MAX_BOX),
+          due: U.isISODate(p.due) ? p.due : U.todayISO(),
+          seen: int(p.seen, 0, 0, 100000),
+          right: int(p.right, 0, 0, 100000),
+          wrong: int(p.wrong, 0, 0, 100000),
+          lapses: int(p.lapses, 0, 0, 100000),
+          last: U.isISODate(p.last) ? p.last : null
+        };
+      });
+    }
+
+    if (raw.grammar && typeof raw.grammar === 'object' && !Array.isArray(raw.grammar)) {
+      Object.keys(raw.grammar).forEach(id => {
+        const g = raw.grammar[id];
+        if (!data.GRAMMAR_TOPIC[id] || !g || typeof g !== 'object' || Array.isArray(g)) return;
+        out.grammar[id] = {
+          right: int(g.right, 0, 0, 100000),
+          total: int(g.total, 0, 0, 100000),
+          best: int(g.best, 0, 0, 100),
+          last: int(g.last, 0, 0, 100)
+        };
+        if (out.grammar[id].right > out.grammar[id].total) out.grammar[id].right = out.grammar[id].total;
+      });
+    }
+
+    if (raw.days && typeof raw.days === 'object' && !Array.isArray(raw.days)) {
+      Object.keys(raw.days).forEach(date => {
+        const d = raw.days[date];
+        if (!U.isISODate(date) || !d || typeof d !== 'object' || Array.isArray(d)) return;
+        const rec = {
+          cards: int(d.cards, 0, 0, 100000),
+          right: int(d.right, 0, 0, 100000),
+          grammar: int(d.grammar, 0, 0, 100000),
+          grammarRight: int(d.grammarRight, 0, 0, 100000)
+        };
+        if (rec.right > rec.cards) rec.right = rec.cards;
+        if (rec.grammarRight > rec.grammar) rec.grammarRight = rec.grammar;
+        if (rec.cards || rec.grammar) out.days[date] = rec;
+      });
+    }
+    return out;
+  }
+
+  store.load = function () {
+    store.loadCorrupt = false;
+    const raw = readRaw();
+    if (!raw) {
+      state = defaults();
+      return state;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      state = migrate(parsed);
+    } catch (e) {
+      store.loadCorrupt = true;
+      state = defaults();
+      try { if (hasLS()) localStorage.setItem(KEY + '.broken', raw); } catch (err) { /* ignore */ }
+    }
+    return state;
+  };
+
+  store.save = function () {
+    if (!state) return false;
+    lastSaveOk = writeRaw(JSON.stringify(state));
+    return lastSaveOk;
+  };
+
+  store.lastSaveOk = function () { return lastSaveOk; };
+  store.getState = function () { return state; };
+
+  store.settings = function () { return state.settings; };
+
+  store.updateSettings = function (patch) {
+    const st = state.settings;
+    if (!patch || typeof patch !== 'object') return st;
+    if ('goal' in patch) {
+      const g = int(patch.goal, st.goal, 5, 30);
+      st.goal = [5, 10, 15, 20, 30].includes(g) ? g : st.goal;
+    }
+    if ('sound' in patch) st.sound = !!patch.sound;
+    if ('autoSpeak' in patch) st.autoSpeak = !!patch.autoSpeak;
+    if ('theme' in patch && ['auto', 'light', 'dark'].includes(patch.theme)) st.theme = patch.theme;
+    store.save();
+    return st;
+  };
+
+  /* ---------- слова ---------- */
+
+  store.wordProgress = function (en) {
+    return state.words[en] || null;
+  };
+
+  store.statusOf = function (en) {
+    const p = state.words[en];
+    if (!p || !p.seen) return 'new';
+    return p.box >= 4 ? 'known' : 'learning';
+  };
+
+  store.dueWords = function (today) {
+    const t = today || U.todayISO();
+    return data.WORDS
+      .filter(w => {
+        const p = state.words[w.en];
+        return p && p.seen && p.due <= t;
+      })
+      .sort((a, b) => {
+        const pa = state.words[a.en], pb = state.words[b.en];
+        if (pa.due !== pb.due) return pa.due < pb.due ? -1 : 1;
+        return pa.box - pb.box;
+      });
+  };
+
+  store.newWords = function () {
+    return data.WORDS.filter(w => {
+      const p = state.words[w.en];
+      return !p || !p.seen;
+    });
+  };
+
+  /** План занятия: повторения (не больше ~60% цели) + новые слова. */
+  store.planSession = function (goal) {
+    const g = U.clamp(int(goal || state.settings.goal, 10, 1, 100), 1, 100);
+    const due = store.dueWords();
+    const news = store.newWords();
+    const newTarget = Math.max(2, Math.round(g * 0.4));
+    const dueTake = due.slice(0, Math.max(0, g - newTarget));
+    const newTake = news.slice(0, Math.max(0, g - dueTake.length));
+    return {
+      items: U.shuffle(dueTake.concat(newTake)).map(w => w.en),
+      dueCount: due.length,
+      newCount: newTake.length
+    };
+  };
+
+  store.reviewWord = function (en, rating) {
+    if (!data.byWord[en]) return null;
+    const today = U.todayISO();
+    const before = state.words[en] || srs.fresh(today);
+    const after = srs.review(before, rating, today);
+    state.words[en] = after;
+    const day = ensureDay(today);
+    day.cards += 1;
+    if (rating !== 'again') day.right += 1;
+    store.save();
+    return after;
+  };
+
+  store.resetWord = function (en) {
+    if (state.words[en]) {
+      delete state.words[en];
+      store.save();
+      return true;
+    }
+    return false;
+  };
+
+  /* ---------- грамматика ---------- */
+
+  store.grammarProgress = function (id) {
+    return state.grammar[id] || null;
+  };
+
+  store.answerGrammar = function (id, ok) {
+    const g = state.grammar[id] || (state.grammar[id] = { right: 0, total: 0, best: 0, last: 0 });
+    g.total += 1;
+    if (ok) g.right += 1;
+    const day = ensureDay(U.todayISO());
+    day.grammar += 1;
+    if (ok) day.grammarRight += 1;
+    store.save();
+    return g;
+  };
+
+  store.finishGrammar = function (id, right, total) {
+    const g = state.grammar[id] || (state.grammar[id] = { right: 0, total: 0, best: 0, last: 0 });
+    const score = U.pct(right, total);
+    g.last = score;
+    g.best = Math.max(g.best || 0, score);
+    store.save();
+    return score;
+  };
+
+  /* ---------- дни и статистика ---------- */
+
+  function ensureDay(date) {
+    if (!state.days[date]) state.days[date] = { cards: 0, right: 0, grammar: 0, grammarRight: 0 };
+    return state.days[date];
+  }
+
+  function dayActive(rec) {
+    return !!rec && ((rec.cards || 0) + (rec.grammar || 0) > 0);
+  }
+
+  function currentStreak(today) {
+    let d = today;
+    if (!dayActive(state.days[d])) d = U.addDays(today, -1);
+    let n = 0;
+    while (dayActive(state.days[d])) {
+      n += 1;
+      d = U.addDays(d, -1);
+    }
+    return n;
+  }
+
+  function bestStreak() {
+    const dates = Object.keys(state.days).filter(d => dayActive(state.days[d])).sort();
+    let best = 0, run = 0, prev = null;
+    dates.forEach(d => {
+      if (prev && U.daysBetween(prev, d) === 1) run += 1;
+      else run = 1;
+      if (run > best) best = run;
+      prev = d;
+    });
+    return best;
+  }
+
+  store.day = function (date) {
+    return state.days[date] || { cards: 0, right: 0, grammar: 0, grammarRight: 0 };
+  };
+
+  store.stats = function (today) {
+    const t = today || U.todayISO();
+    let seen = 0, known = 0, learning = 0, due = 0, right = 0, wrong = 0;
+    data.WORDS.forEach(w => {
+      const p = state.words[w.en];
+      if (!p || !p.seen) return;
+      seen += 1;
+      right += p.right || 0;
+      wrong += p.wrong || 0;
+      if (p.box >= 4) known += 1;
+      else learning += 1;
+      if (p.due <= t) due += 1;
+    });
+
+    let gRight = 0, gTotal = 0, topicsStarted = 0;
+    data.GRAMMAR.forEach(topic => {
+      const g = state.grammar[topic.id];
+      if (!g) return;
+      gRight += g.right || 0;
+      gTotal += g.total || 0;
+      if ((g.total || 0) > 0) topicsStarted += 1;
+    });
+
+    const day = store.day(t);
+    return {
+      totalWords: data.WORDS.length,
+      seen: seen,
+      newCount: data.WORDS.length - seen,
+      known: known,
+      learning: learning,
+      due: due,
+      wordAccuracy: U.pct(right, right + wrong),
+      wordRight: right,
+      wordWrong: wrong,
+      grammarRight: gRight,
+      grammarTotal: gTotal,
+      grammarAccuracy: U.pct(gRight, gTotal),
+      topicsStarted: topicsStarted,
+      topicsTotal: data.GRAMMAR.length,
+      todayCards: day.cards || 0,
+      todayRight: day.right || 0,
+      todayGrammar: day.grammar || 0,
+      todayGrammarRight: day.grammarRight || 0,
+      activeToday: dayActive(day),
+      streak: currentStreak(t),
+      bestStreak: bestStreak()
+    };
+  };
+
+  /** Последние n дней для полосок активности (старые → новые). */
+  store.activity = function (n, today) {
+    const t = today || U.todayISO();
+    const out = [];
+    for (let i = n - 1; i >= 0; i--) {
+      const d = U.addDays(t, -i);
+      const rec = state.days[d];
+      out.push({
+        date: d,
+        cards: (rec && rec.cards) || 0,
+        grammar: (rec && rec.grammar) || 0,
+        active: dayActive(rec)
+      });
+    }
+    return out;
+  };
+
+  store.streak = function (today) { return currentStreak(today || U.todayISO()); };
+
+  /* ---------- бэкап и сброс ---------- */
+
+  store.backup = function () {
+    return {
+      app: BACKUP_APP,
+      exportedAt: new Date().toISOString(),
+      data: JSON.parse(JSON.stringify(state))
+    };
+  };
+
+  store.backupText = function () {
+    return JSON.stringify(store.backup(), null, 2);
+  };
+
+  store.importJSON = function (obj) {
+    if (obj && typeof obj === 'object' && obj.app && obj.app !== BACKUP_APP) {
+      throw new Error('Это бэкап другого приложения, а не «Английского».');
+    }
+    let payload = obj;
+    if (obj && typeof obj === 'object' && obj.data && typeof obj.data === 'object') payload = obj.data;
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      throw new Error('Это не файл прогресса английского.');
+    }
+    if (!('words' in payload) && !('grammar' in payload) && !('days' in payload) && !('settings' in payload)) {
+      throw new Error('Это не файл прогресса английского.');
+    }
+    const next = migrate(payload);
+    const prev = state;
+    state = next;
+    if (!store.save()) {
+      state = prev;
+      store.save();
+      throw new Error('Не хватает места, чтобы сохранить. Освободи память и попробуй снова.');
+    }
+    store.loadCorrupt = false;
+    return true;
+  };
+
+  store.reset = function () {
+    state = defaults();
+    store.loadCorrupt = false;
+    try { if (hasLS()) localStorage.removeItem(KEY + '.broken'); } catch (e) { /* ignore */ }
+    return store.save();
+  };
+
+  store.clearBroken = function () {
+    store.loadCorrupt = false;
+    state = defaults();
+    try { if (hasLS()) localStorage.removeItem(KEY + '.broken'); } catch (e) { /* ignore */ }
+    return store.save();
+  };
+
+  store.KEY = KEY;
+  store.BACKUP_APP = BACKUP_APP;
+})();
+</script>
+<script>
+/* Экран «Учить»: занятие флеш-карточками с интервальным повторением. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const U = E.util;
+  const store = E.store;
+  const data = E.data;
+  const srs = E.srs;
+  const views = (E.views = E.views || {});
+
+  /** Текущее занятие (живёт, пока не выйдешь или не закончишь). */
+  let session = null;
+
+  function topicTitle(id) {
+    const t = data.TOPICS.find(x => x.id === id);
+    return t ? t.title : '';
+  }
+
+  function sayButton(en) {
+    return '<button type="button" class="say-btn" data-action="say" data-word="' + U.esc(en) +
+      '" aria-label="Произнести слово"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
+      '<path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Zm-2.5-8.8v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></svg></button>';
+  }
+
+  function speak(en, quiet) {
+    if (!store.settings().sound) return;
+    const ok = U.speak(en);
+    if (!ok && !quiet) E.toast('Озвучка не поддерживается в этом браузере');
+  }
+
+  /* ---------- главный экран ---------- */
+
+  function renderHome(view) {
+    const st = store.stats();
+    const plan = store.planSession();
+    const goal = store.settings().goal;
+
+    const todayPct = U.clamp(Math.round(st.todayCards / goal * 100), 0, 100);
+    const hasCards = plan.items.length > 0;
+
+    let corrupt = '';
+    if (store.loadCorrupt) {
+      corrupt = '<section class="card notice">' +
+        '<h2>Не удалось прочитать сохранение</h2>' +
+        '<p>Прогресс на этом телефоне не загрузился — возможно, данные повредились. Можно загрузить бэкап в настройках или начать заново.</p>' +
+        '<div class="row-actions"><button type="button" class="btn" data-goto="#/settings">Настройки</button>' +
+        '<button type="button" class="btn danger" data-clear-broken>Начать заново</button></div></section>';
+    }
+
+    view.innerHTML =
+      '<div class="view-head"><h1>Привет!</h1>' +
+      '<p class="sub">Слова и грамматика — понемногу каждый день</p></div>' +
+      corrupt +
+      '<section class="hero">' +
+      '<div class="hero-stats">' +
+      '<div class="hero-stat"><div class="hero-num">' + st.streak + '</div>' +
+      '<div class="hero-label">' + U.plural(st.streak, 'день подряд', 'дня подряд', 'дней подряд') + '</div></div>' +
+      '<div class="hero-stat"><div class="hero-num">' + st.todayCards + '<small> / ' + goal + '</small></div>' +
+      '<div class="hero-label">слов сегодня</div></div>' +
+      '</div>' +
+      '<div class="goal-bar" aria-hidden="true"><span style="width:' + todayPct + '%"></span></div>' +
+      (hasCards
+        ? '<p class="hero-hint">Повторить: <b>' + plan.dueCount + '</b> · Новые: <b>' + plan.newCount + '</b></p>' +
+          '<button type="button" class="btn primary big" data-action="start">Учить слова</button>'
+        : '<p class="hero-hint ok">На сегодня всё повторено! Новые слова закончились — самое время для грамматики.</p>' +
+          '<button type="button" class="btn big" data-goto="#/grammar">Перейти к грамматике</button>') +
+      '</section>' +
+
+      '<section class="card stat-card">' +
+      '<div class="mini-stats">' +
+      '<div><b>' + st.known + '</b><span>знаю</span></div>' +
+      '<div><b>' + st.learning + '</b><span>учу</span></div>' +
+      '<div><b>' + st.newCount + '</b><span>новых</span></div>' +
+      '<div><b>' + st.due + '</b><span>к повторению</span></div>' +
+      '</div>' +
+      '<button type="button" class="link-btn" data-goto="#/progress">Мой прогресс →</button>' +
+      '</section>' +
+
+      '<details class="card how-card">' +
+      '<summary>Как это работает</summary>' +
+      '<div class="card-body">' +
+      '<p>Тебе показывают английское слово. Вспомни перевод, открой карточку и честно выбери:</p>' +
+      '<ul class="how-list">' +
+      '<li><b>Не помню</b> — слово вернётся в этом же занятии.</li>' +
+      '<li><b>С трудом</b> — повторим завтра.</li>' +
+      '<li><b>Знаю</b> — следующее повторение станет позже: через 3 дня, неделю, месяц.</li>' +
+      '</ul>' +
+      '<p class="hint">Слова подбираются сами: сначала то, что пора повторить, потом новые. Данные хранятся только на телефоне.</p>' +
+      '</div></details>';
+
+    view.querySelector('[data-action="start"]') &&
+      view.querySelector('[data-action="start"]').addEventListener('click', startSession);
+    view.querySelector('[data-clear-broken]') &&
+      view.querySelector('[data-clear-broken]').addEventListener('click', () => {
+        if (!confirm('Начать заново? Повреждённое сохранение будет удалено.')) return;
+        store.clearBroken();
+        E.toast('Начали заново');
+        E.rerender();
+      });
+  }
+
+  function startSession() {
+    const plan = store.planSession();
+    if (!plan.items.length) {
+      E.toast('На сегодня всё повторено');
+      return;
+    }
+    session = {
+      queue: plan.items.slice(),
+      initial: plan.items.length,
+      answered: 0,
+      right: 0,
+      again: 0,
+      tries: {},
+      revealed: false,
+      done: false
+    };
+    E.rerender();
+  }
+
+  /* ---------- занятие ---------- */
+
+  function currentWord() {
+    const en = session.queue[0];
+    return data.byWord[en] || null;
+  }
+
+  function sessionPct() {
+    const total = session.answered + session.queue.length;
+    if (!total) return 0;
+    return Math.round(session.answered / total * 100);
+  }
+
+  function cardHtml(w, revealed) {
+    const p = store.wordProgress(w.en);
+    const status = store.statusOf(w.en);
+    const badge = status === 'new' ? 'новое' : status === 'known' ? 'в памяти' : 'учу';
+    return '<div class="flash' + (revealed ? ' is-open' : '') + '" data-action="flip" data-card tabindex="0" role="button" aria-label="Карточка слова. Нажми, чтобы увидеть перевод">' +
+      '<div class="flash-top"><span class="flash-pos">' + U.esc(w.pos) + ' · ' + U.esc(topicTitle(w.topic)) + '</span>' +
+      '<span class="flash-badge ' + status + '">' + badge + '</span></div>' +
+      '<div class="flash-word">' + U.esc(w.en) + '</div>' +
+      sayButton(w.en) +
+      (revealed
+        ? '<div class="flash-divider"></div>' +
+          '<div class="flash-tr">' + U.esc(w.ru) + '</div>' +
+          '<div class="flash-ex">' + U.esc(w.ex) + '<span class="flash-ex-ru">' + U.esc(w.exRu) + '</span></div>' +
+          (p ? '<div class="flash-note">Повторений: ' + p.seen + ' · верно: ' + p.right + ' · ошибок: ' + p.wrong + '</div>' : '')
+        : '<div class="flash-hint">Нажми, чтобы увидеть перевод</div>') +
+      '</div>';
+  }
+
+  function rateHtml(w) {
+    const today = U.todayISO();
+    const p = store.wordProgress(w.en) || srs.fresh(today);
+    const hard = srs.hard(p, today);
+    const good = srs.good(p, today);
+    const hardLabel = srs.whenLabel(hard, today);
+    const goodLabel = srs.whenLabel(good, today);
+    return '<div class="rate-row" data-rates>' +
+      '<button type="button" class="rate again" data-action="rate" data-rating="again">' +
+      '<span>Не помню</span><small>ещё раз сегодня</small></button>' +
+      '<button type="button" class="rate hard" data-action="rate" data-rating="hard">' +
+      '<span>С трудом</span><small>' + (hardLabel === goodLabel ? 'чаще повторять' : hardLabel) + '</small></button>' +
+      '<button type="button" class="rate good" data-action="rate" data-rating="good">' +
+      '<span>Знаю</span><small>' + goodLabel + '</small></button>' +
+      '</div>';
+  }
+
+  function paintCard() {
+    const slot = document.querySelector('[data-slot]');
+    if (!slot) return;
+    const w = currentWord();
+    if (!w) return;
+    slot.innerHTML = cardHtml(w, session.revealed);
+    const rates = document.querySelector('[data-rates]');
+    if (rates) {
+      rates.outerHTML = rateHtml(w);
+      if (!session.revealed) {
+        const r = document.querySelector('[data-rates]');
+        if (r) r.hidden = true;
+      }
+    }
+    const hint = document.querySelector('[data-hint]');
+    if (hint) hint.textContent = session.revealed ? 'Оцени, насколько легко вспомнил' : 'Вспомни перевод и нажми на карточку';
+    const fill = document.querySelector('[data-progress-fill]');
+    if (fill) fill.style.width = sessionPct() + '%';
+    const text = document.querySelector('[data-progress-text]');
+    if (text) text.textContent = 'Осталось ' + session.queue.length + ' из ' + (session.answered + session.queue.length);
+  }
+
+  function revealCard() {
+    if (!session || session.done || session.revealed) return;
+    session.revealed = true;
+    const w = currentWord();
+    if (w && store.settings().autoSpeak) speak(w.en, true);
+    paintCard();
+  }
+
+  function rate(rating) {
+    if (!session || session.done) return;
+    if (!session.revealed) { revealCard(); return; }
+    const en = session.queue.shift();
+    if (!en) return;
+    store.reviewWord(en, rating);
+    session.answered += 1;
+    if (rating === 'again') {
+      session.again += 1;
+      session.tries[en] = (session.tries[en] || 0) + 1;
+      if (session.tries[en] < 3) session.queue.push(en);
+    } else {
+      session.right += 1;
+    }
+    session.revealed = false;
+
+    if (!session.queue.length) finishSession();
+    else paintCard();
+  }
+
+  function finishSession() {
+    const st = store.stats();
+    session.done = true;
+    const answered = Math.max(1, session.answered);
+    const accuracy = U.pct(session.right, answered);
+    const more = store.planSession();
+    const tomorrow = U.addDays(U.todayISO(), 1);
+    let dueTomorrow = 0;
+    data.WORDS.forEach(w => {
+      const p = store.wordProgress(w.en);
+      if (p && p.seen && p.due === tomorrow) dueTomorrow += 1;
+    });
+    const view = document.getElementById('view');
+    view.innerHTML =
+      '<div class="done">' +
+      '<div class="done-ico">🎉</div>' +
+      '<h1>Занятие готово!</h1>' +
+      '<p class="sub">' + session.initial + ' ' + U.plural(session.initial, 'карточка', 'карточки', 'карточек') + ' за подход</p>' +
+      '<div class="stat-grid">' +
+      '<div class="stat"><div class="stat-val">' + answered + '</div><div class="stat-label">ответов</div></div>' +
+      '<div class="stat"><div class="stat-val">' + accuracy + '<small>%</small></div><div class="stat-label">точность</div></div>' +
+      '<div class="stat"><div class="stat-val">' + st.streak + '</div><div class="stat-label">' + U.plural(st.streak, 'день подряд', 'дня подряд', 'дней подряд') + '</div></div>' +
+      '<div class="stat"><div class="stat-val">' + dueTomorrow + '</div><div class="stat-label">повторить завтра</div></div>' +
+      '</div>' +
+      '<div class="btn-col">' +
+      (more.items.length
+        ? '<button type="button" class="btn primary big" data-action="more">Ещё ' + more.items.length + ' ' + U.plural(more.items.length, 'слово', 'слова', 'слов') + '</button>'
+        : '') +
+      '<button type="button" class="btn" data-goto="#/grammar">Потренировать грамматику</button>' +
+      '<button type="button" class="btn" data-action="exit">На главную</button>' +
+      '</div>' +
+      '<p class="hint">Следующие повторения подберутся сами — просто заходи завтра.</p>' +
+      '</div>';
+
+    view.querySelector('[data-action="more"]') &&
+      view.querySelector('[data-action="more"]').addEventListener('click', () => {
+        session = null;
+        startSession();
+      });
+    view.querySelector('[data-action="exit"]') &&
+      view.querySelector('[data-action="exit"]').addEventListener('click', () => {
+        session = null;
+        E.navigate('#/learn');
+      });
+  }
+
+  function renderSession(view, signal) {
+    const w = currentWord();
+    if (!w) { session = null; renderHome(view); return; }
+
+    view.innerHTML =
+      '<div class="study">' +
+      '<div class="study-top">' +
+      '<button type="button" class="ghost-btn" data-action="exit">← Выйти</button>' +
+      '<span class="study-progress-text" data-progress-text></span>' +
+      '</div>' +
+      '<div class="study-bar" aria-hidden="true"><span data-progress-fill></span></div>' +
+      '<div class="study-slot" data-slot></div>' +
+      '<div data-rates hidden></div>' +
+      '<p class="study-hint" data-hint>Вспомни перевод и нажми на карточку</p>' +
+      '</div>';
+
+    paintCard();
+
+    view.addEventListener('click', ev => {
+      if (!session || session.done) return;
+      const say = ev.target.closest('[data-action="say"]');
+      if (say) {
+        ev.stopPropagation();
+        speak(say.getAttribute('data-word'));
+        return;
+      }
+      const rateBtn = ev.target.closest('[data-action="rate"]');
+      if (rateBtn) {
+        rate(rateBtn.getAttribute('data-rating'));
+        return;
+      }
+      if (ev.target.closest('[data-action="flip"]')) {
+        revealCard();
+        return;
+      }
+      if (ev.target.closest('[data-action="exit"]')) {
+        session = null;
+        E.navigate('#/learn');
+      }
+    }, { signal });
+
+    document.addEventListener('keydown', ev => {
+      if (!session || session.done) return;
+      const tag = (ev.target && ev.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+      if (ev.key === ' ' || ev.key === 'Enter') {
+        ev.preventDefault();
+        revealCard();
+      } else if (session.revealed && (ev.key === '1' || ev.key === '2' || ev.key === '3')) {
+        ev.preventDefault();
+        rate(ev.key === '1' ? 'again' : ev.key === '2' ? 'hard' : 'good');
+      }
+    }, { signal });
+  }
+
+  /* ---------- точка входа ---------- */
+
+  views.learn = {
+    render(view, signal) {
+      if (session && !session.done) renderSession(view, signal);
+      else renderHome(view);
+    }
+  };
+})();
+</script>
+<script>
+/* Экран «Слова»: весь словарь, поиск, статусы и озвучка. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const U = E.util;
+  const store = E.store;
+  const data = E.data;
+  const views = (E.views = E.views || {});
+
+  let query = '';
+  let filter = 'all';
+  const openSet = {};
+
+  const FILTERS = [
+    { id: 'all', label: 'Все' },
+    { id: 'new', label: 'Новые' },
+    { id: 'learning', label: 'Учу' },
+    { id: 'known', label: 'Знаю' }
+  ];
+
+  const STATUS_LABEL = { new: 'новое', learning: 'учу', known: 'знаю' };
+
+  function matches(w) {
+    const status = store.statusOf(w.en);
+    if (filter !== 'all' && status !== filter) return false;
+    if (!query) return true;
+    const q = U.norm(query);
+    return U.norm(w.en).includes(q) || U.norm(w.ru).includes(q) || U.norm(w.ex).includes(q);
+  }
+
+  function rowHtml(w) {
+    const status = store.statusOf(w.en);
+    const p = store.wordProgress(w.en);
+    const open = !!openSet[w.en];
+    return '<div class="wrow ' + (open ? 'is-open' : '') + '" data-en="' + U.esc(w.en) + '">' +
+      '<button type="button" class="wrow-main" data-toggle aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '<span class="wrow-en">' + U.esc(w.en) + '</span>' +
+      '<span class="wrow-ru">' + U.esc(w.ru) + '</span>' +
+      '<span class="wdot ' + status + '" title="' + STATUS_LABEL[status] + '"></span>' +
+      '</button>' +
+      '<div class="wrow-body"' + (open ? '' : ' hidden') + '>' +
+      '<p class="wrow-ex">' + U.esc(w.ex) + '<span>' + U.esc(w.exRu) + '</span></p>' +
+      '<div class="wrow-meta">' +
+      (p ? 'Повторений: ' + p.seen + ' · верно: ' + p.right + ' · ошибок: ' + p.wrong + ' · ' + (p.box ? 'интервал ' + E.srs.DAYS[p.box] + ' дн.' : 'на сегодня') : 'Ещё не встречалось в занятиях') +
+      '</div>' +
+      '<div class="wrow-actions">' +
+      '<button type="button" class="btn sm" data-say="' + U.esc(w.en) + '">Прослушать</button>' +
+      (p ? '<button type="button" class="btn sm danger" data-forget="' + U.esc(w.en) + '">Забыть слово</button>' : '') +
+      '</div></div></div>';
+  }
+
+  function paintList(view) {
+    const list = view.querySelector('[data-list]');
+    if (!list) return;
+    const words = data.WORDS.filter(matches);
+    list.innerHTML = words.length
+      ? words.map(rowHtml).join('')
+      : '<div class="empty small"><div class="empty-ico">🔍</div><p>Ничего не нашлось. Попробуй другое слово.</p></div>';
+    const count = view.querySelector('[data-count]');
+    if (count) count.textContent = words.length + ' ' + U.plural(words.length, 'слово', 'слова', 'слов');
+  }
+
+  function paintFilters(view) {
+    const st = store.stats();
+    const counts = { all: data.WORDS.length, new: st.newCount, learning: st.learning, known: st.known };
+    view.querySelectorAll('[data-filter]').forEach(btn => {
+      const id = btn.getAttribute('data-filter');
+      btn.classList.toggle('is-on', id === filter);
+      btn.setAttribute('aria-pressed', id === filter ? 'true' : 'false');
+      const n = btn.querySelector('b');
+      if (n) n.textContent = counts[id];
+    });
+  }
+
+  function render(view, signal) {
+    const st = store.stats();
+    view.innerHTML =
+      '<div class="view-head"><h1>Слова</h1>' +
+      '<p class="sub">' + data.WORDS.length + ' слов A1–A2 · знаю ' + st.known + '</p></div>' +
+      '<div class="search-wrap"><input type="search" class="inp" data-search placeholder="Найти слово или перевод…" value="' + U.esc(query) + '" autocomplete="off"></div>' +
+      '<div class="seg" role="group" aria-label="Фильтр слов">' +
+      FILTERS.map(f => '<button type="button" class="seg-btn' + (f.id === filter ? ' is-on' : '') + '" data-filter="' + f.id + '" aria-pressed="' + (f.id === filter) + '">' +
+        f.label + ' <b></b></button>').join('') +
+      '</div>' +
+      '<div class="list-head"><span data-count></span><span class="hint-inline">нажми на слово — пример и озвучка</span></div>' +
+      '<div class="words-list" data-list></div>' +
+      '<p class="hint">Статус: зелёная точка — слово в памяти, жёлтая — ещё учу, серая — новое.</p>';
+
+    paintFilters(view);
+    paintList(view);
+
+    view.addEventListener('click', ev => {
+      const say = ev.target.closest('[data-say]');
+      if (say) {
+        if (!store.settings().sound) { E.toast('Озвучка выключена в настройках'); return; }
+        if (!U.speak(say.getAttribute('data-say'))) E.toast('Озвучка не поддерживается');
+        return;
+      }
+      const forget = ev.target.closest('[data-forget]');
+      if (forget) {
+        const en = forget.getAttribute('data-forget');
+        if (confirm('Забыть слово «' + en + '»? Прогресс по нему сбросится, и оно снова появится в занятиях.')) {
+          store.resetWord(en);
+          E.toast('Слово снова в изучении');
+          paintFilters(view);
+          paintList(view);
+        }
+        return;
+      }
+      const toggle = ev.target.closest('[data-toggle]');
+      if (toggle) {
+        const row = toggle.closest('.wrow');
+        const en = row.getAttribute('data-en');
+        openSet[en] = !openSet[en];
+        row.classList.toggle('is-open', openSet[en]);
+        toggle.setAttribute('aria-expanded', openSet[en] ? 'true' : 'false');
+        const body = row.querySelector('.wrow-body');
+        if (body) body.hidden = !openSet[en];
+        return;
+      }
+      const f = ev.target.closest('[data-filter]');
+      if (f) {
+        filter = f.getAttribute('data-filter');
+        paintFilters(view);
+        paintList(view);
+      }
+    }, { signal });
+
+    const input = view.querySelector('[data-search]');
+    let timer = null;
+    input.addEventListener('input', () => {
+      query = input.value;
+      clearTimeout(timer);
+      timer = setTimeout(() => paintList(view), 120);
+    }, { signal });
+    signal.addEventListener('abort', () => clearTimeout(timer));
+  }
+
+  views.words = { render };
+})();
+</script>
+<script>
+/* Экран «Грамматика»: темы и упражнения с объяснениями. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const U = E.util;
+  const store = E.store;
+  const data = E.data;
+  const views = (E.views = E.views || {});
+
+  let quiz = null;
+
+  function topicProgress(id) {
+    return store.grammarProgress(id);
+  }
+
+  function render(view) {
+    const st = store.stats();
+    quiz = null;
+    view.innerHTML =
+      '<div class="view-head"><h1>Грамматика</h1>' +
+      '<p class="sub">' + data.GRAMMAR.length + ' тем · короткие правила и практика</p></div>' +
+      '<section class="card stat-card gram-stat-card">' +
+      '<div class="mini-stats">' +
+      '<div><b>' + st.grammarAccuracy + '%</b><span>точность</span></div>' +
+      '<div><b>' + st.grammarTotal + '</b><span>ответов</span></div>' +
+      '<div><b>' + st.topicsStarted + '</b><span>тем начато</span></div>' +
+      '<div><b>' + st.topicsTotal + '</b><span>всего тем</span></div>' +
+      '</div></section>' +
+      '<div class="topic-list">' +
+      data.GRAMMAR.map(topic => {
+        const g = topicProgress(topic.id);
+        const acc = g && g.total ? U.pct(g.right, g.total) : 0;
+        return '<button type="button" class="topic-row" data-goto="#/quiz/' + topic.id + '">' +
+          '<span class="topic-main">' +
+          '<span class="topic-title">' + U.esc(topic.title) + '</span>' +
+          '<span class="topic-sub">' + U.esc(topic.sub) + ' · ' + topic.questions.length + ' вопросов</span>' +
+          (g && g.total
+            ? '<span class="topic-bar"><span style="width:' + acc + '%"></span></span>'
+            : '<span class="topic-bar is-empty"></span>') +
+          '</span>' +
+          '<span class="topic-right">' +
+          (g && g.total ? '<b>' + acc + '%</b><small>' + g.right + ' из ' + g.total + '</small>' : '<small class="is-empty">не начато</small>') +
+          '</span>' +
+          '</button>';
+      }).join('') +
+      '</div>' +
+      '<p class="hint">Ошибся — ничего страшного: сразу увидишь правило. Можно проходить тему сколько угодно раз, лучший результат сохранится.</p>';
+  }
+
+  function shuffleOptions(q) {
+    const pairs = q.options.map((opt, i) => ({ opt: opt, ok: i === q.a }));
+    const mixed = U.shuffle(pairs);
+    return {
+      q: q.q,
+      why: q.why,
+      options: mixed.map(p => p.opt),
+      a: mixed.findIndex(p => p.ok)
+    };
+  }
+
+  function buildQuiz(id) {
+    const topic = data.GRAMMAR_TOPIC[id];
+    return {
+      id: id,
+      items: U.shuffle(topic.questions.map(shuffleOptions)),
+      idx: 0,
+      right: 0,
+      answered: 0,
+      chosen: null,
+      done: false
+    };
+  }
+
+  function paintQuiz(view) {
+    if (!quiz) return;
+    const topic = data.GRAMMAR_TOPIC[quiz.id];
+
+    if (quiz.done) {
+      const top = quiz.items.length;
+      const score = U.pct(quiz.right, top);
+      const g = store.grammarProgress(quiz.id);
+      view.innerHTML =
+        '<div class="done">' +
+        '<div class="done-ico">' + (score >= 80 ? '🎯' : '💪') + '</div>' +
+        '<h1>' + (score >= 80 ? 'Отлично!' : 'Хорошая тренировка') + '</h1>' +
+        '<p class="sub">' + U.esc(topic.title) + '</p>' +
+        '<div class="stat-grid">' +
+        '<div class="stat"><div class="stat-val">' + quiz.right + '<small> / ' + top + '</small></div><div class="stat-label">верно</div></div>' +
+        '<div class="stat"><div class="stat-val">' + score + '<small>%</small></div><div class="stat-label">результат</div></div>' +
+        '<div class="stat"><div class="stat-val">' + (g ? g.best : score) + '<small>%</small></div><div class="stat-label">лучший</div></div>' +
+        '</div>' +
+        '<div class="btn-col">' +
+        '<button type="button" class="btn primary big" data-action="retry">Пройти ещё раз</button>' +
+        '<button type="button" class="btn" data-goto="#/grammar">К темам</button>' +
+        '<button type="button" class="btn" data-goto="#/learn">К словам</button>' +
+        '</div></div>';
+      return;
+    }
+
+    const item = quiz.items[quiz.idx];
+    const pct = Math.round(quiz.idx / quiz.items.length * 100);
+    const feedback = quiz.chosen == null ? '' :
+      '<div class="quiz-feedback ' + (quiz.chosen === item.a ? 'ok' : 'bad') + '" role="status">' +
+      '<div class="qf-title">' + (quiz.chosen === item.a ? 'Верно!' : 'Правильный ответ: ' + U.esc(item.options[item.a])) + '</div>' +
+      '<div class="qf-why">' + U.esc(item.why) + '</div>' +
+      '</div>';
+
+    view.innerHTML =
+      '<div class="study quiz">' +
+      '<div class="study-top">' +
+      '<button type="button" class="ghost-btn" data-action="back">← К темам</button>' +
+      '<span class="study-progress-text">' + U.esc(topic.title) + ' · ' + (quiz.idx + 1) + ' / ' + quiz.items.length + '</span>' +
+      '</div>' +
+      '<div class="study-bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="quiz-q">' + U.esc(item.q) + '</div>' +
+      '<div class="quiz-options">' +
+      item.options.map((opt, i) => {
+        let cls = '';
+        if (quiz.chosen != null) {
+          if (i === item.a) cls = ' is-right';
+          else if (i === quiz.chosen) cls = ' is-wrong';
+          else cls = ' is-dim';
+        }
+        return '<button type="button" class="quiz-opt ' + cls + '" data-opt="' + i + '"' +
+          (quiz.chosen != null ? ' disabled' : '') + '>' +
+          '<span class="opt-letter">' + 'ABCD'[i] + '</span>' + U.esc(opt) + '</button>';
+      }).join('') +
+      '</div>' +
+      feedback +
+      '<div class="quiz-next"' + (quiz.chosen == null ? ' hidden' : '') + '>' +
+      '<button type="button" class="btn primary big" data-action="next">' +
+      (quiz.idx + 1 >= quiz.items.length ? 'Результат' : 'Дальше') + ' →</button>' +
+      '</div>' +
+      '<p class="hint">Совет: не спеши и вспомни правило. Объяснение появится после ответа.</p>' +
+      '</div>';
+  }
+
+  function choose(i) {
+    if (!quiz || quiz.done || quiz.chosen != null) return;
+    const item = quiz.items[quiz.idx];
+    quiz.chosen = i;
+    quiz.answered += 1;
+    const ok = i === item.a;
+    if (ok) quiz.right += 1;
+    store.answerGrammar(quiz.id, ok);
+    paintQuiz(document.getElementById('view'));
+  }
+
+  function next() {
+    if (!quiz || quiz.done || quiz.chosen == null) return;
+    quiz.idx += 1;
+    quiz.chosen = null;
+    if (quiz.idx >= quiz.items.length) {
+      quiz.done = true;
+      store.finishGrammar(quiz.id, quiz.right, quiz.items.length);
+    }
+    paintQuiz(document.getElementById('view'));
+  }
+
+  function renderQuiz(view, id, signal) {
+    if (!quiz || quiz.id !== id) quiz = buildQuiz(id);
+    paintQuiz(view);
+
+    view.addEventListener('click', ev => {
+      const opt = ev.target.closest('[data-opt]');
+      if (opt && !opt.disabled) {
+        choose(Number(opt.getAttribute('data-opt')));
+        return;
+      }
+      const action = ev.target.closest('[data-action]');
+      if (!action) return;
+      const a = action.getAttribute('data-action');
+      if (a === 'next') next();
+      else if (a === 'back') { quiz = null; E.navigate('#/grammar'); }
+      else if (a === 'retry') { quiz = buildQuiz(id); paintQuiz(view); }
+    }, { signal });
+
+    document.addEventListener('keydown', ev => {
+      if (!quiz || quiz.done) return;
+      if (ev.key === 'Enter' && quiz.chosen != null) { ev.preventDefault(); next(); return; }
+      if (/^[1-4]$/.test(ev.key) && quiz.chosen == null) {
+        const idx = Number(ev.key) - 1;
+        if (idx < quiz.items[quiz.idx].options.length) choose(idx);
+      }
+    }, { signal });
+  }
+
+  views.grammar = { render, renderQuiz };
+})();
+</script>
+<script>
+/* Экран «Прогресс»: серия, активность, слова и грамматика. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const U = E.util;
+  const store = E.store;
+  const data = E.data;
+  const views = (E.views = E.views || {});
+
+  function barHtml(day, max) {
+    const total = day.cards + day.grammar;
+    const h = total ? Math.max(6, Math.round(total / max * 100)) : 0;
+    const wd = U.weekdayName(day.date);
+    return '<div class="act-col" title="' + U.fmtDate(day.date) + ': слов ' + day.cards + ', грамматики ' + day.grammar + '">' +
+      '<div class="act-track"><span class="act-bar' + (total ? '' : ' is-empty') + '" style="height:' + h + '%"></span></div>' +
+      '<span class="act-day">' + wd.slice(0, 2) + '</span></div>';
+  }
+
+  function render(view) {
+    const st = store.stats();
+    const activity = store.activity(14);
+    const max = Math.max(1, ...activity.map(d => d.cards + d.grammar));
+    const totalSeen = st.seen || 0;
+    const breakdown = [
+      { cls: 'known', n: st.known, label: 'в памяти' },
+      { cls: 'learning', n: st.learning, label: 'учу' },
+      { cls: 'new', n: st.newCount, label: 'новые' }
+    ];
+    const sum = Math.max(1, totalSeen + st.newCount);
+
+    view.innerHTML =
+      '<div class="view-head"><h1>Прогресс</h1>' +
+      '<p class="sub">' + (st.streak ? 'Ты занимаешься ' + st.streak + ' ' + U.plural(st.streak, 'день', 'дня', 'дней') + ' подряд. Так держать!' : 'Первое занятие — самый важный шаг.') + '</p></div>' +
+
+      '<div class="stat-grid">' +
+      '<div class="stat"><div class="stat-val">' + st.streak + '</div><div class="stat-label">серия подряд</div></div>' +
+      '<div class="stat"><div class="stat-val">' + st.known + '</div><div class="stat-label">слов в памяти</div></div>' +
+      '<div class="stat"><div class="stat-val">' + st.wordAccuracy + '<small>%</small></div><div class="stat-label">точность слов</div></div>' +
+      '<div class="stat"><div class="stat-val">' + st.due + '</div><div class="stat-label">к повторению</div></div>' +
+      '</div>' +
+
+      '<section class="card">' +
+      '<div class="card-head"><span class="card-title">Активность</span><span class="card-preview">14 дней</span></div>' +
+      '<div class="card-body">' +
+      '<div class="act-chart">' + activity.map(d => barHtml(d, max)).join('') + '</div>' +
+      '<p class="hint">Высота столбика — сколько слов и вопросов за день. Серия прерывается, если пропустить день.</p>' +
+      '</div></section>' +
+
+      '<section class="card">' +
+      '<div class="card-head"><span class="card-title">Слова</span><span class="card-preview">' + st.totalWords + ' всего</span></div>' +
+      '<div class="card-body">' +
+      '<div class="stack-bar" aria-hidden="true">' +
+      breakdown.map(b => '<span class="' + b.cls + '" style="width:' + (b.n / sum * 100) + '%"></span>').join('') +
+      '</div>' +
+      '<div class="legend">' +
+      breakdown.map(b => '<span><i class="' + b.cls + '"></i>' + b.label + ' — <b>' + b.n + '</b></span>').join('') +
+      '</div>' +
+      '<p class="hint">Слово попадает «в память», когда ты уверенно вспоминаешь его несколько раз подряд — тогда повторения становятся реже.</p>' +
+      '</div></section>' +
+
+      '<section class="card">' +
+      '<div class="card-head"><span class="card-title">Грамматика</span><span class="card-preview">' + st.grammarAccuracy + ' % точность</span></div>' +
+      '<div class="card-body">' +
+      '<div class="gram-list">' +
+      data.GRAMMAR.map(topic => {
+        const g = store.grammarProgress(topic.id);
+        const acc = g && g.total ? U.pct(g.right, g.total) : 0;
+        return '<div class="gram-row">' +
+          '<span class="gram-name">' + U.esc(topic.title) + '</span>' +
+          '<span class="gram-bar"><span style="width:' + acc + '%"></span></span>' +
+          '<span class="gram-val">' + (g && g.total ? acc + '%' : '—') + '</span>' +
+          '</div>';
+      }).join('') +
+      '</div>' +
+      '<button type="button" class="btn" data-goto="#/grammar">Перейти к грамматике</button>' +
+      '</div></section>' +
+
+      '<details class="card">' +
+      '<summary>Как считается прогресс</summary>' +
+      '<div class="card-body">' +
+      '<p><b>Серия</b> — дни подряд, когда ты сделал хотя бы одно слово или вопрос. Сегодняшний день ещё можно «спасти» до полуночи.</p>' +
+      '<p><b>Повторения</b> — слова возвращаются по интервалам: 1 день, 3 дня, неделя, две недели, месяц… Если ответил «Не помню», слово начинается заново.</p>' +
+      '<p class="hint">Лучшая серия: ' + st.bestStreak + ' ' + U.plural(st.bestStreak, 'день', 'дня', 'дней') + '. Всего ответов: ' + (st.wordRight + st.wordWrong) + ' по словам и ' + st.grammarTotal + ' по грамматике.</p>' +
+      '</div></details>';
+  }
+
+  views.progress = { render };
+})();
+</script>
+<script>
+/* Экран «Настройки»: цель, озвучка, тема, бэкап и сброс. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const U = E.util;
+  const store = E.store;
+  const data = E.data;
+  const views = (E.views = E.views || {});
+
+  const VERSION = '1.0';
+
+  function goalSeg(current) {
+    return [5, 10, 15, 20, 30].map(g =>
+      '<button type="button" class="seg-btn' + (g === current ? ' is-on' : '') + '" data-goal="' + g + '" aria-pressed="' + (g === current) + '">' + g + '</button>'
+    ).join('');
+  }
+
+  function themeSeg(current) {
+    return [['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([id, label]) =>
+      '<button type="button" class="seg-btn' + (id === current ? ' is-on' : '') + '" data-theme-set="' + id + '" aria-pressed="' + (id === current) + '">' + label + '</button>'
+    ).join('');
+  }
+
+  function switchRow(id, title, sub, checked) {
+    return '<label class="switch-row">' +
+      '<span class="switch-text"><span>' + title + '</span><small>' + sub + '</small></span>' +
+      '<input type="checkbox" data-setting="' + id + '"' + (checked ? ' checked' : '') + '>' +
+      '<i class="switch" aria-hidden="true"></i>' +
+      '</label>';
+  }
+
+  function render(view, signal) {
+    const st = store.settings();
+    const stats = store.stats();
+
+    view.innerHTML =
+      '<div class="view-head"><h1>Настройки</h1>' +
+      '<p class="sub">Всё хранится только на этом телефоне</p></div>' +
+
+      (!store.lastSaveOk()
+        ? '<section class="card notice"><h2>Не удалось сохранить</h2><p>Похоже, на телефоне закончилось место для данных сайта. Сделай бэкап и освободи память.</p></section>'
+        : '') +
+
+      '<details class="card" open>' +
+      '<summary>Занятие</summary>' +
+      '<div class="card-body">' +
+      '<div class="set-row col"><div class="set-label">Слов в занятии<small>Сколько карточек за подход</small></div>' +
+      '<div class="seg seg-compact">' + goalSeg(st.goal) + '</div></div>' +
+      switchRow('sound', 'Озвучка', 'Кнопка 🔊 на карточках и в словаре', st.sound) +
+      switchRow('autoSpeak', 'Проговаривать при открытии', 'Слово звучит, когда переворачиваешь карточку', st.autoSpeak) +
+      '</div></details>' +
+
+      '<details class="card" open>' +
+      '<summary>Вид</summary>' +
+      '<div class="card-body">' +
+      '<div class="set-row col"><div class="set-label">Тема<small>Оформление приложения</small></div>' +
+      '<div class="seg seg-compact">' + themeSeg(st.theme) + '</div></div>' +
+      '</div></details>' +
+
+      '<details class="card" open>' +
+      '<summary>Данные и бэкап</summary>' +
+      '<div class="card-body">' +
+      '<p class="hint">Прогресс живёт в памяти Safari. Если очистить данные сайтов или сменить телефон, он пропадёт. Бэкап — единственная страховка.</p>' +
+      '<div class="btn-col">' +
+      '<button type="button" class="btn" data-action="export">Скачать бэкап (.json)</button>' +
+      '<button type="button" class="btn" data-action="import">Загрузить бэкап</button>' +
+      '<button type="button" class="btn danger" data-action="reset">Сбросить весь прогресс</button>' +
+      '</div>' +
+      '<input type="file" data-file accept=".json,application/json" hidden>' +
+      '</div></details>' +
+
+      '<details class="card">' +
+      '<summary>Установка на iPhone</summary>' +
+      '<div class="card-body">' +
+      '<ol class="steps">' +
+      '<li>Открой сайт в <b>Safari</b> (не в Telegram или другом приложении).</li>' +
+      '<li>Нажми кнопку «Поделиться» <span class="inline-ico">□↑</span> внизу экрана.</li>' +
+      '<li>Выбери «На экран „Домой“» и нажми «Добавить».</li>' +
+      '</ol>' +
+      '<p class="hint">После этого приложение открывается с иконки, работает без интернета и сохраняет прогресс как обычное приложение.</p>' +
+      '</div></details>' +
+
+      '<details class="card">' +
+      '<summary>О приложении</summary>' +
+      '<div class="card-body">' +
+      '<p>«Английский» — тренажёр слов и грамматики для уровня A1–A2. ' + data.WORDS.length + ' слов с примерами, ' + data.GRAMMAR.length + ' грамматических тем.</p>' +
+      '<p class="hint">Работает офлайн, без рекламы, регистрации и отправки данных в сеть. Версия ' + VERSION + '. Занятий по словам: ' + stats.seen + ' из ' + stats.totalWords + ' слов начато.</p>' +
+      '</div></details>';
+
+    /* цель */
+    view.querySelectorAll('[data-goal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        store.updateSettings({ goal: Number(btn.getAttribute('data-goal')) });
+        view.querySelectorAll('[data-goal]').forEach(b => {
+          const on = b === btn;
+          b.classList.toggle('is-on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        E.toast('В занятии будет ' + store.settings().goal + ' слов');
+      }, { signal });
+    });
+
+    /* переключатели */
+    view.querySelectorAll('[data-setting]').forEach(input => {
+      input.addEventListener('change', () => {
+        const key = input.getAttribute('data-setting');
+        const patch = {};
+        patch[key] = input.checked;
+        store.updateSettings(patch);
+        if (key === 'sound' && input.checked) {
+          if (!U.speak('Hello')) E.toast('Озвучка не поддерживается');
+        }
+      }, { signal });
+    });
+
+    /* тема */
+    view.querySelectorAll('[data-theme-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        store.updateSettings({ theme: btn.getAttribute('data-theme-set') });
+        E.applyTheme();
+        view.querySelectorAll('[data-theme-set]').forEach(b => {
+          const on = b === btn;
+          b.classList.toggle('is-on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }, { signal });
+    });
+
+    /* бэкап */
+    view.querySelector('[data-action="export"]').addEventListener('click', () => {
+      const text = store.backupText();
+      const blob = new Blob([text], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'english-progress-' + U.todayISO() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      E.toast('Бэкап скачан');
+    }, { signal });
+
+    const file = view.querySelector('[data-file]');
+    view.querySelector('[data-action="import"]').addEventListener('click', () => file.click(), { signal });
+    file.addEventListener('change', () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(String(reader.result));
+          if (!confirm('Заменить текущий прогресс данными из бэкапа?')) return;
+          store.importJSON(obj);
+          E.applyTheme();
+          E.toast('Бэкап загружен');
+          E.rerender();
+        } catch (err) {
+          alert('Не удалось загрузить бэкап: ' + (err && err.message ? err.message : 'повреждённый файл'));
+        }
+      };
+      reader.onerror = () => alert('Не удалось прочитать файл');
+      reader.readAsText(f);
+      file.value = '';
+    }, { signal });
+
+    /* сброс */
+    view.querySelector('[data-action="reset"]').addEventListener('click', () => {
+      if (!confirm('Сбросить весь прогресс по словам и грамматике? Это нельзя отменить.')) return;
+      store.reset();
+      E.toast('Прогресс сброшен');
+      E.rerender();
+    }, { signal });
+  }
+
+  views.settings = { render };
+})();
+</script>
+<script>
+/* Маршрутизация, тема, уведомления, запуск. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const U = E.util;
+
+  const view = document.getElementById('view');
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  E.toast = function (text) {
+    if (!toastEl) return;
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  };
+
+  E.applyTheme = function () {
+    const t = (E.store.settings() && E.store.settings().theme) || 'auto';
+    if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', t);
+  };
+
+  const TITLES = {
+    learn: 'Учить', words: 'Слова', grammar: 'Грамматика',
+    quiz: 'Упражнение', progress: 'Прогресс', settings: 'Настройки'
+  };
+
+  // какой вкладке принадлежит экран
+  const TAB_OF = {
+    learn: 'learn', words: 'words', grammar: 'grammar', quiz: 'grammar',
+    progress: 'progress'
+  };
+
+  function parseRoute() {
+    const hash = location.hash.replace(/^#\/?/, '');
+    const parts = hash.split('/').filter(Boolean);
+    if (!parts.length) return { name: 'learn', params: [] };
+    return { name: parts[0], params: parts.slice(1) };
+  }
+
+  function setActiveTab(name) {
+    const tabName = TAB_OF[name] || '';
+    document.querySelectorAll('.tab').forEach(tab => {
+      const active = tab.getAttribute('data-route') === tabName;
+      tab.classList.toggle('is-active', active);
+      if (active) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
+  }
+
+  let renderAC = null;
+
+  function render() {
+    if (renderAC) renderAC.abort();
+    renderAC = new AbortController();
+    const signal = renderAC.signal;
+
+    const r = parseRoute();
+    const name = r.name;
+
+    if (name === 'quiz' && !E.data.GRAMMAR_TOPIC[r.params[0] || '']) {
+      location.replace('#/grammar');
+      return;
+    }
+
+    const map = {
+      learn: () => E.views.learn.render(view, signal),
+      words: () => E.views.words.render(view, signal),
+      grammar: () => E.views.grammar.render(view, signal),
+      quiz: () => E.views.grammar.renderQuiz(view, r.params[0], signal),
+      progress: () => E.views.progress.render(view, signal),
+      settings: () => E.views.settings.render(view, signal)
+    };
+
+    if (!map[name]) {
+      location.replace('#/learn');
+      return;
+    }
+
+    setActiveTab(name);
+    try {
+      map[name]();
+    } catch (err) {
+      console.error('Ошибка экрана «' + name + '»', err);
+      view.innerHTML = '<div class="empty"><div class="empty-ico">⚠️</div>' +
+        '<h2>Что-то пошло не так</h2>' +
+        '<p>Экран не смог открыться. Прогресс на телефоне не потерян — попробуй открыть «Учить» ещё раз.</p>' +
+        '<button type="button" class="btn primary" data-goto="#/learn">На «Учить»</button> ' +
+        '<button type="button" class="btn" data-goto="#/settings">Настройки</button></div>';
+    }
+    window.scrollTo(0, 0);
+    document.title = (TITLES[name] || '') + ' · Английский';
+  }
+
+  E.rerender = render;
+
+  E.navigate = function (hash) {
+    if (location.hash === hash) render();
+    else location.hash = hash;
+  };
+
+  /* ---------- глобальные события ---------- */
+
+  document.addEventListener('click', ev => {
+    const goto = ev.target.closest('[data-goto]');
+    if (goto) {
+      const h = goto.getAttribute('data-goto');
+      if (h) E.navigate(h);
+      return;
+    }
+    if (ev.target.closest('#btnSettings')) E.navigate('#/settings');
+  });
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const r = tab.getAttribute('data-route');
+      E.navigate(r === 'learn' ? '#/learn' : '#/' + r);
+    });
+  });
+
+  window.addEventListener('hashchange', render);
+
+  /* ---------- запуск ---------- */
+
+  E.store.load();
+  E.applyTheme();
+
+  if (!location.hash) {
+    history.replaceState(null, '', '#/learn');
+  }
+  render();
+
+  if (E.store.loadCorrupt) {
+    E.toast('Не удалось прочитать сохранение — открой «Учить»');
+  }
+
+  // офлайн-режим
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
