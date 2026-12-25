@@ -570,6 +570,37 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .level-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #6aa9c7)); transition: width .3s; }
 .level-words { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
 .level-words b { color: var(--text); font-weight: 650; }
+.level-actions { margin: 0 0 4px; }
+.level-actions .btn { width: 100%; }
+
+/* фильтр словаря по уровню */
+.level-chips {
+  display: flex; gap: 6px; margin: 0 0 10px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.level-chips::-webkit-scrollbar { display: none; }
+.level-chip {
+  flex: none; padding: 6px 11px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--surface); color: var(--muted);
+  font-size: 12.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
+}
+.level-chip.is-on { background: var(--accent, #2f6fed); border-color: transparent; color: #fff; }
+
+/* занятие по уровню */
+.learn-level {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.learn-level-badge {
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 650;
+  background: var(--surface-2); color: var(--text);
+}
+.learn-level-note { font-size: 12px; color: var(--muted); }
+.learn-level .link-btn {
+  width: auto; margin: 0 0 0 auto; padding: 2px 0;
+  font-size: 12.5px; white-space: nowrap;
+}
 .level-topics { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
 .level-topic {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -1260,6 +1291,111 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 })();
 </script>
 <script>
+/* Слова A1: темы, которых не было в базовом словаре. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const data = (E.data = E.data || {});
+
+  const TOPICS = [
+    { id: 'clothes', title: 'Одежда', words: [
+      ['coat', 'пальто', 'сущ.', 'Hang your coat behind the door.', 'Повесь пальто за дверью.'],
+      ['hat', 'шляпа', 'сущ.', 'That blue hat suits you well.', 'Эта синяя шляпа тебе идёт.'],
+      ['sock', 'носок', 'сущ.', 'One sock is under the bed.', 'Один носок под кроватью.'],
+      ['scarf', 'шарф', 'сущ.', 'She knitted a warm scarf herself.', 'Она сама связала тёплый шарф.'],
+      ['glove', 'перчатка', 'сущ.', 'I found one glove in the snow.', 'Я нашёл одну перчатку в снегу.'],
+      ['jacket', 'куртка', 'сущ.', 'Take your jacket, it is cold.', 'Возьми куртку, холодно.'],
+      ['skirt', 'юбка', 'сущ.', 'This long skirt looks very nice.', 'Эта длинная юбка смотрится очень хорошо.'],
+      ['jeans', 'джинсы', 'сущ.', 'These old jeans are so comfortable.', 'Эти старые джинсы такие удобные.'],
+      ['boot', 'ботинок', 'сущ.', 'My left boot has a hole.', 'У моего левого ботинка дырка.'],
+      ['cap', 'кепка', 'сущ.', 'He always wears a red cap.', 'Он всегда носит красную кепку.'],
+      ['sweater', 'свитер', 'сущ.', 'Grandma made this sweater for me.', 'Бабушка связала мне этот свитер.'],
+      ['pocket', 'карман', 'сущ.', 'My keys are in the pocket.', 'Мои ключи в кармане.'],
+      ['button', 'пуговица', 'сущ.', 'One button fell off my shirt.', 'Одна пуговица оторвалась от моей рубашки.'],
+      ['tie', 'галстук', 'сущ.', 'He wears a tie to work.', 'Он носит галстук на работу.']
+    ]},
+    { id: 'weather', title: 'Погода и времена года', words: [
+      ['hot', 'жаркий', 'прил.', 'It is too hot to work.', 'Слишком жарко, чтобы работать.'],
+      ['cold', 'холодный', 'прил.', 'The water is very cold today.', 'Сегодня вода очень холодная.'],
+      ['cloudy', 'облачный', 'прил.', 'The sky is grey and cloudy.', 'Небо серое и облачное.'],
+      ['sunny', 'солнечный', 'прил.', 'We had a sunny weekend.', 'У нас были солнечные выходные.'],
+      ['rainy', 'дождливый', 'прил.', 'It was a long rainy day.', 'Это был долгий дождливый день.'],
+      ['storm', 'буря', 'сущ.', 'A big storm came at night.', 'Ночью пришла сильная буря.'],
+      ['fog', 'туман', 'сущ.', 'The fog hides the whole road.', 'Туман скрывает всю дорогу.'],
+      ['ice', 'лёд', 'сущ.', 'There is ice on the steps.', 'На ступеньках лёд.'],
+      ['frost', 'мороз', 'сущ.', 'Morning frost covered the old car.', 'Утренний мороз покрыл старую машину.'],
+      ['spring', 'весна', 'сущ.', 'Spring comes early in this town.', 'В этом городе весна приходит рано.'],
+      ['summer', 'лето', 'сущ.', 'Summer is my favourite time of year.', 'Лето — моё любимое время года.'],
+      ['autumn', 'осень', 'сущ.', 'The autumn leaves are bright and red.', 'Осенние листья яркие и красные.'],
+      ['winter', 'зима', 'сущ.', 'Winter here is long and dark.', 'Зима здесь долгая и тёмная.'],
+      ['umbrella', 'зонт', 'сущ.', 'Take an umbrella, it looks rainy.', 'Возьми зонт, похоже, будет дождь.']
+    ]}
+  ];
+
+  data.TOPICS = data.TOPICS.concat(TOPICS);
+  TOPICS.forEach(topic => topic.words.forEach(item => {
+    const w = { en: item[0], ru: item[1], pos: item[2], topic: topic.id, ex: item[3], exRu: item[4] };
+    data.WORDS.push(w);
+    data.byWord[w.en.toLowerCase()] = w;
+  }));
+})();
+
+</script>
+<script>
+/* Слова A2: темы, которых не было в базовом словаре. */
+(function () {
+  'use strict';
+  const E = (window.E = window.E || {});
+  const data = (E.data = E.data || {});
+
+  const TOPICS = [
+    { id: 'eating-out', title: 'Еда вне дома', words: [
+      ['menu', 'меню', 'сущ.', 'Can I see the menu, please?', 'Можно посмотреть меню, пожалуйста?'],
+      ['waiter', 'официант', 'сущ.', 'The waiter brought us fresh bread.', 'Официант принёс нам свежий хлеб.'],
+      ['tip', 'чаевые', 'сущ.', 'We left a small tip on the table.', 'Мы оставили небольшие чаевые на столе.'],
+      ['order', 'заказывать', 'глаг.', 'We would like to order dinner.', 'Мы хотели бы заказать ужин.'],
+      ['restaurant', 'ресторан', 'сущ.', 'This restaurant serves very good soup.', 'В этом ресторане очень хороший суп.'],
+      ['cafe', 'кафе', 'сущ.', 'We met in a small cafe.', 'Мы встретились в маленьком кафе.'],
+      ['cake', 'торт', 'сущ.', 'The chocolate cake was simply perfect.', 'Шоколадный торт был просто идеальным.'],
+      ['juice', 'сок', 'сущ.', 'I drink apple juice with lunch.', 'Я пью яблочный сок за обедом.'],
+      ['bottle', 'бутылка', 'сущ.', 'Please open a bottle of water.', 'Пожалуйста, открой бутылку воды.'],
+      ['dessert', 'десерт', 'сущ.', 'We shared one dessert after dinner.', 'После ужина мы разделили один десерт.'],
+      ['sandwich', 'бутерброд', 'сущ.', 'He made a cheese sandwich for me.', 'Он сделал мне бутерброд с сыром.'],
+      ['spicy', 'острый', 'прил.', 'This soup is too spicy today.', 'Сегодня этот суп слишком острый.'],
+      ['sweet', 'сладкий', 'прил.', 'The tea is too sweet for me.', 'Чай для меня слишком сладкий.'],
+      ['snack', 'перекус', 'сущ.', 'I need a small snack before work.', 'Мне нужен небольшой перекус перед работой.'],
+      ['dish', 'блюдо', 'сущ.', 'This dish is famous in our town.', 'Это блюдо известно в нашем городе.']
+    ]},
+    { id: 'hobbies', title: 'Спорт и хобби', words: [
+      ['sport', 'спорт', 'сущ.', 'Sport keeps me happy and strong.', 'Спорт делает меня счастливым и сильным.'],
+      ['football', 'футбол', 'сущ.', 'We play football after school on Fridays.', 'По пятницам мы играем в футбол после школы.'],
+      ['tennis', 'теннис', 'сущ.', 'She plays tennis with her father.', 'Она играет в теннис с отцом.'],
+      ['swim', 'плавать', 'глаг.', 'I swim in the lake every morning.', 'Каждое утро я плаваю в озере.'],
+      ['team', 'команда', 'сущ.', 'Our team won the last match.', 'Наша команда выиграла последний матч.'],
+      ['match', 'матч', 'сущ.', 'The match starts at seven tonight.', 'Матч начинается сегодня в семь.'],
+      ['coach', 'тренер', 'сущ.', 'Our coach is strict but fair.', 'Наш тренер строгий, но справедливый.'],
+      ['club', 'клуб', 'сущ.', 'Our club meets every Thursday evening.', 'Наш клуб собирается каждый четверг вечером.'],
+      ['gym', 'спортзал', 'сущ.', 'I go to the gym twice weekly.', 'Я хожу в спортзал дважды в неделю.'],
+      ['chess', 'шахматы', 'сущ.', 'My grandfather taught me chess.', 'Дедушка научил меня шахматам.'],
+      ['hobby', 'хобби', 'сущ.', 'Reading is my favourite hobby now.', 'Сейчас чтение — моё любимое хобби.'],
+      ['paint', 'рисовать красками', 'глаг.', 'We often paint flowers in the garden.', 'Мы часто рисуем цветы в саду.'],
+      ['draw', 'рисовать', 'глаг.', 'I like to draw small animals.', 'Мне нравится рисовать маленьких животных.'],
+      ['sing', 'петь', 'глаг.', 'They sing together in the old kitchen.', 'Они вместе поют на старой кухне.'],
+      ['dance', 'танцевать', 'глаг.', 'We dance in the kitchen sometimes.', 'Иногда мы танцуем на кухне.'],
+      ['guitar', 'гитара', 'сущ.', 'He plays guitar on quiet evenings.', 'Тихими вечерами он играет на гитаре.']
+    ]}
+  ];
+
+  data.TOPICS = data.TOPICS.concat(TOPICS);
+  TOPICS.forEach(topic => topic.words.forEach(item => {
+    const w = { en: item[0], ru: item[1], pos: item[2], topic: topic.id, ex: item[3], exRu: item[4] };
+    data.WORDS.push(w);
+    data.byWord[w.en.toLowerCase()] = w;
+  }));
+})();
+
+</script>
+<script>
 /* Слова B1: темы, которых не было в A1–A2. */
 (function () {
   'use strict';
@@ -1320,6 +1456,86 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       ['volunteer', 'волонтёр', 'сущ.', 'He is a volunteer at the hospital.', 'Он волонтёр в больнице.'],
       ['poverty', 'бедность', 'сущ.', 'Poverty is a serious problem here.', 'Бедность здесь — серьёзная проблема.'],
       ['generation', 'поколение', 'сущ.', 'My generation thinks differently.', 'Моё поколение думает иначе.']
+    ]},
+    { id: 'travel-trouble', title: 'Дорога и проблемы', words: [
+      ['delay', 'задержка', 'сущ.', 'The delay lasted almost three long hours.', 'Задержка длилась почти три долгих часа.'],
+      ['cancel', 'отменять', 'глаг.', 'They had to cancel the evening train.', 'Им пришлось отменить вечерний поезд.'],
+      ['booking', 'бронь', 'сущ.', 'My hotel booking disappeared from the system.', 'Моя бронь отеля исчезла из системы.'],
+      ['repair', 'чинить, ремонтировать', 'глаг.', 'A mechanic will repair the bus tonight.', 'Механик починит автобус сегодня вечером.'],
+      ['broken', 'сломанный', 'прил.', 'The broken window let in cold air.', 'Разбитое окно пропускало холодный воздух.'],
+      ['damage', 'ущерб, повреждение', 'сущ.', 'The storm caused serious damage to the roof.', 'Шторм нанёс серьёзный ущерб крыше.'],
+      ['departure', 'отправление, выезд', 'сущ.', 'Our departure was moved to the next morning.', 'Наш выезд перенесли на следующее утро.'],
+      ['traffic', 'дорожное движение', 'сущ.', 'Heavy traffic made us two hours late.', 'Из-за сильного движения мы опоздали на два часа.'],
+      ['destination', 'место назначения', 'сущ.', 'Our destination was a small mountain village.', 'Нашим местом назначения была маленькая горная деревня.'],
+      ['journey', 'поездка, путь', 'сущ.', 'The journey home took the whole night.', 'Дорога домой заняла всю ночь.'],
+      ['crowded', 'переполненный', 'прил.', 'The station was crowded and very noisy.', 'Вокзал был переполнен и очень шумный.'],
+      ['complaint', 'жалоба', 'сущ.', 'She wrote a complaint about the cold room.', 'Она написала жалобу на холодную комнату.'],
+      ['complain', 'жаловаться', 'глаг.', 'Passengers often complain about the food.', 'Пассажиры часто жалуются на еду.'],
+      ['missing', 'пропавший', 'прил.', 'One suitcase is still missing after the flight.', 'Один чемодан до сих пор пропал после полёта.'],
+      ['platform', 'платформа, перрон', 'сущ.', 'We waited on platform four for ages.', 'Мы долго ждали на четвёртой платформе.'],
+      ['terminal', 'терминал', 'сущ.', 'The terminal was empty at that early hour.', 'Терминал был пуст в этот ранний час.'],
+      ['route', 'маршрут', 'сущ.', 'The driver chose a longer but safer route.', 'Водитель выбрал более длинный, но безопасный маршрут.'],
+      ['punctual', 'пунктуальный', 'прил.', 'Trains here are rarely punctual in winter.', 'Поезда здесь зимой редко приходят точно по расписанию.']
+    ]},
+    { id: 'health-habits', title: 'Здоровье и привычки', words: [
+      ['diet', 'диета, питание', 'сущ.', 'A simple diet helped him feel better.', 'Простая диета помогла ему почувствовать себя лучше.'],
+      ['exercise', 'упражнение', 'сущ.', 'Daily exercise improves your sleep and mood.', 'Ежедневные упражнения улучшают сон и настроение.'],
+      ['habit', 'привычка', 'сущ.', 'Reading before bed is a good habit.', 'Чтение перед сном — хорошая привычка.'],
+      ['stress', 'стресс', 'сущ.', 'Too much stress hurts the whole body.', 'Слишком сильный стресс вредит всему организму.'],
+      ['relax', 'расслабляться', 'глаг.', 'I relax with music after a long day.', 'Я расслабляюсь под музыку после долгого дня.'],
+      ['stretch', 'растягиваться', 'глаг.', 'Stretch your legs every hour or so.', 'Разминай ноги примерно каждый час.'],
+      ['yoga', 'йога', 'сущ.', 'She does yoga twice a week.', 'Она занимается йогой дважды в неделю.'],
+      ['fitness', 'фитнес, форма', 'сущ.', 'My fitness improved after three months.', 'Моя форма улучшилась через три месяца.'],
+      ['muscle', 'мышца', 'сущ.', 'Every muscle ached after the first training.', 'После первой тренировки болела каждая мышца.'],
+      ['weight', 'вес', 'сущ.', 'He lost weight without any strict rules.', 'Он похудел без всяких строгих правил.'],
+      ['breathe', 'дышать', 'глаг.', 'Breathe slowly and count to four.', 'Дыши медленно и считай до четырёх.'],
+      ['injury', 'травма', 'сущ.', 'A small injury stopped him for a week.', 'Небольшая травма выбила его из строя на неделю.'],
+      ['recover', 'выздоравливать, восстанавливаться', 'глаг.', 'Children recover from colds very quickly.', 'Дети очень быстро выздоравливают после простуды.'],
+      ['vitamin', 'витамин', 'сущ.', 'This vitamin helps your body fight infection.', 'Этот витамин помогает организму бороться с инфекцией.'],
+      ['nap', 'короткий сон', 'сущ.', 'A short nap gave me fresh energy.', 'Короткий сон дал мне свежие силы.'],
+      ['routine', 'режим, распорядок', 'сущ.', 'My morning routine starts with cold water.', 'Мой утренний распорядок начинается с холодной воды.'],
+      ['posture', 'осанка', 'сущ.', 'Good posture prevents back pain at work.', 'Хорошая осанка предотвращает боль в спине на работе.'],
+      ['balanced', 'сбалансированный', 'прил.', 'She cooks a balanced meal every evening.', 'Она готовит сбалансированный ужин каждый вечер.']
+    ]},
+    { id: 'home-life', title: 'Дом и быт', words: [
+      ['rent', 'арендная плата', 'сущ.', 'The rent rises every second year.', 'Арендная плата растёт каждые два года.'],
+      ['landlord', 'арендодатель, домовладелец', 'сущ.', 'Our landlord fixed the door in March.', 'Наш домовладелец починил дверь в марте.'],
+      ['tenant', 'жилец, арендатор', 'сущ.', 'The new tenant moved in yesterday morning.', 'Новый жилец въехал вчера утром.'],
+      ['lease', 'договор аренды', 'сущ.', 'We signed the lease for two years.', 'Мы подписали договор аренды на два года.'],
+      ['furniture', 'мебель', 'сущ.', 'The furniture in the kitchen looks old.', 'Мебель на кухне выглядит старой.'],
+      ['curtain', 'штора, занавеска', 'сущ.', 'She washed every curtain in the house.', 'Она постирала все занавески в доме.'],
+      ['cupboard', 'шкаф для посуды', 'сущ.', 'Plates are in the top cupboard.', 'Тарелки в верхнем шкафу.'],
+      ['drawer', 'выдвижной ящик', 'сущ.', 'Your keys are in the bottom drawer.', 'Твои ключи в нижнем ящике.'],
+      ['laundry', 'стирка', 'сущ.', 'I do laundry every Sunday morning.', 'Я занимаюсь стиркой каждое воскресное утро.'],
+      ['tidy', 'убирать, приводить в порядок', 'глаг.', 'Please tidy your room before dinner.', 'Пожалуйста, убери свою комнату до ужина.'],
+      ['clean', 'чистить, мыть', 'глаг.', 'I clean the windows twice a month.', 'Я мою окна дважды в месяц.'],
+      ['plumber', 'сантехник', 'сущ.', 'The plumber arrived an hour late.', 'Сантехник пришёл на час позже.'],
+      ['leak', 'протечка', 'сущ.', 'A small leak ruined the kitchen floor.', 'Небольшая протечка испортила кухонный пол.'],
+      ['fence', 'забор', 'сущ.', 'Our fence broke during the storm.', 'Наш забор сломался во время бури.'],
+      ['garage', 'гараж', 'сущ.', 'The garage is full of old boxes.', 'Гараж забит старыми коробками.'],
+      ['rubbish', 'мусор', 'сущ.', 'Take the rubbish out before tonight.', 'Вынеси мусор до вечера.'],
+      ['bill', 'счёт к оплате', 'сущ.', 'The electricity bill doubled this winter.', 'Счёт за электричество этой зимой удвоился.'],
+      ['attic', 'чердак', 'сущ.', 'Old boxes are stored in the attic.', 'Старые коробки хранятся на чердаке.']
+    ]},
+    { id: 'character', title: 'Характер и эмоции', words: [
+      ['patient', 'терпеливый', 'прил.', 'A good teacher must be very patient.', 'Хороший учитель должен быть очень терпеливым.'],
+      ['anxious', 'тревожный, взволнованный', 'прил.', 'She feels anxious before every exam.', 'Она волнуется перед каждым экзаменом.'],
+      ['generous', 'щедрый', 'прил.', 'My uncle is generous with his time.', 'Мой дядя щедро делится своим временем.'],
+      ['confident', 'уверенный', 'прил.', 'He sounds confident about the final result.', 'Он звучит уверенно насчёт итогового результата.'],
+      ['honest', 'честный', 'прил.', 'Try to be honest with yourself.', 'Постарайся быть честным с собой.'],
+      ['loyal', 'верный, преданный', 'прил.', 'A loyal friend never leaves you alone.', 'Верный друг никогда не оставит тебя одного.'],
+      ['selfish', 'эгоистичный', 'прил.', 'That was a selfish and childish decision.', 'Это было эгоистичное и детское решение.'],
+      ['gentle', 'мягкий, нежный', 'прил.', 'His gentle voice calmed the whole room.', 'Его мягкий голос успокоил всю комнату.'],
+      ['rude', 'грубый, невежливый', 'прил.', 'The waiter was rude to our guests.', 'Официант был груб с нашими гостями.'],
+      ['polite', 'вежливый', 'прил.', 'She is always polite to strangers.', 'Она всегда вежлива с незнакомцами.'],
+      ['curious', 'любопытный', 'прил.', 'Curious children ask hundreds of questions.', 'Любопытные дети задают сотни вопросов.'],
+      ['sensitive', 'чувствительный', 'прил.', 'He is sensitive to loud sudden noise.', 'Он чувствителен к громкому внезапному шуму.'],
+      ['brave', 'смелый', 'прил.', 'She was brave enough to speak first.', 'Она была достаточно смелой, чтобы заговорить первой.'],
+      ['compassion', 'сострадание', 'сущ.', 'Her compassion makes people trust her.', 'Её сострадание заставляет людей доверять ей.'],
+      ['temper', 'вспыльчивость, нрав', 'сущ.', 'He lost his temper over nothing.', 'Он вспылил из-за ничего.'],
+      ['enthusiasm', 'энтузиазм', 'сущ.', 'Their enthusiasm spread through the whole team.', 'Их энтузиазм передался всей команде.'],
+      ['admire', 'восхищаться', 'глаг.', 'I admire her patience and kind heart.', 'Я восхищаюсь её терпением и добрым сердцем.'],
+      ['trust', 'доверять', 'глаг.', 'I trust my best friend completely.', 'Я полностью доверяю своему лучшему другу.']
     ]}
   ];
 
@@ -1393,6 +1609,86 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       ['innovation', 'инновация', 'сущ.', 'This innovation saves a lot of energy.', 'Эта инновация экономит много энергии.'],
       ['analysis', 'анализ', 'сущ.', 'The analysis took two weeks.', 'Анализ занял две недели.'],
       ['physics', 'физика', 'сущ.', 'Physics was my favourite subject.', 'Физика была моим любимым предметом.']
+    ]},
+    { id: 'money-banking', title: 'Деньги и банки', words: [
+      ['credit', 'кредит, рассрочка', 'сущ.', 'She bought the car on credit.', 'Она купила машину в кредит.'],
+      ['savings', 'сбережения', 'сущ.', 'Her savings slowly grew over three quiet years.', 'Её сбережения медленно росли три спокойных года.'],
+      ['debt', 'долг', 'сущ.', 'He paid the last debt in June.', 'Он закрыл последний долг в июне.'],
+      ['tax', 'налог', 'сущ.', 'The new tax starts next April.', 'Новый налог вводится в апреле.'],
+      ['premium', 'страховой взнос', 'сущ.', 'The monthly premium went up again.', 'Ежемесячный взнос снова вырос.'],
+      ['account', 'счёт в банке', 'сущ.', 'I opened a new account at that bank.', 'Я открыл новый счёт в том банке.'],
+      ['withdraw', 'снимать со счёта', 'глаг.', 'I withdraw cash only once a week.', 'Я снимаю наличные только раз в неделю.'],
+      ['deposit', 'класть на счёт', 'глаг.', 'Please deposit the money before Friday noon.', 'Пожалуйста, положите деньги на счёт до полудня пятницы.'],
+      ['currency', 'валюта', 'сущ.', 'The local currency changed its name last year.', 'Местная валюта сменила название в прошлом году.'],
+      ['exchange', 'обменивать', 'глаг.', 'We exchange money at the airport desk.', 'Мы обмениваем деньги у стойки в аэропорту.'],
+      ['fee', 'комиссия, плата', 'сущ.', 'The bank charges a small monthly fee.', 'Банк берёт небольшую ежемесячную комиссию.'],
+      ['discount', 'скидка', 'сущ.', 'They offered a small discount for students.', 'Студентам предложили небольшую скидку.'],
+      ['afford', 'позволить себе', 'глаг.', 'We cannot afford a bigger flat now.', 'Сейчас мы не можем позволить себе квартиру больше.'],
+      ['borrow', 'брать в долг', 'глаг.', 'May I borrow a little money today?', 'Можно я сегодня займу немного денег?'],
+      ['owe', 'быть должным', 'глаг.', 'I still owe him twenty pounds.', 'Я всё ещё должен ему двадцать фунтов.'],
+      ['wealth', 'богатство', 'сущ.', 'His wealth grew quietly over the years.', 'Его богатство тихо росло год за годом.'],
+      ['pension', 'пенсия', 'сущ.', 'Her pension covers the rent and food.', 'Её пенсии хватает на аренду и еду.'],
+      ['interest', 'процент по вкладу', 'сущ.', 'The interest on that loan is high.', 'Процент по тому кредиту высокий.']
+    ]},
+    { id: 'law-rules', title: 'Право и правила', words: [
+      ['court', 'суд', 'сущ.', 'The case goes to court next Monday.', 'Дело идёт в суд в следующий понедельник.'],
+      ['lawyer', 'юрист, адвокат', 'сущ.', 'Her lawyer asked for more time.', 'Её адвокат попросил больше времени.'],
+      ['legal', 'законный', 'прил.', 'Is this old contract still legal?', 'Этот старый договор всё ещё законен?'],
+      ['offence', 'правонарушение', 'сущ.', 'Driving without lights is a serious offence.', 'Езда без огней — серьёзное правонарушение.'],
+      ['fine', 'штраф', 'сущ.', 'He had to pay a heavy fine.', 'Ему пришлось заплатить крупный штраф.'],
+      ['witness', 'свидетель', 'сущ.', 'One witness described the whole scene clearly.', 'Один свидетель ясно описал всю картину.'],
+      ['guilty', 'виновный', 'прил.', 'The jury found him guilty at last.', 'В конце концов присяжные признали его виновным.'],
+      ['innocent', 'невиновный', 'прил.', 'She insisted she was completely innocent.', 'Она настаивала, что полностью невиновна.'],
+      ['trial', 'судебный процесс', 'сущ.', 'The trial lasted almost three long weeks.', 'Процесс длился почти три долгие недели.'],
+      ['jury', 'присяжные', 'сущ.', 'The jury reached a quick decision.', 'Присяжные быстро приняли решение.'],
+      ['arrest', 'задерживать', 'глаг.', 'They arrest people for small things here.', 'Здесь людей задерживают за мелкие проступки.'],
+      ['charge', 'обвинение', 'сущ.', 'He faces a serious charge this week.', 'На этой неделе ему предъявляют серьёзное обвинение.'],
+      ['sentence', 'приговор', 'сущ.', 'The judge gave a short sentence.', 'Судья вынес короткий приговор.'],
+      ['judge', 'судья', 'сущ.', 'The judge listened quietly to both sides.', 'Судья спокойно выслушал обе стороны.'],
+      ['prohibit', 'запрещать', 'глаг.', 'The rules prohibit smoking inside the building.', 'Правила запрещают курить внутри здания.'],
+      ['forbid', 'запрещать, не разрешать', 'глаг.', 'The school rules forbid mobile phones.', 'Школьные правила не разрешают мобильные телефоны.'],
+      ['permit', 'разрешать', 'глаг.', 'They permit visitors only on Sunday mornings.', 'Посетителей пускают только по воскресеньям утром.'],
+      ['obey', 'подчиняться, соблюдать', 'глаг.', 'We must obey the local traffic rules.', 'Мы должны соблюдать местные правила движения.']
+    ]},
+    { id: 'politics', title: 'Политика и общество', words: [
+      ['election', 'выборы', 'сущ.', 'The election takes place in early spring.', 'Выборы проходят ранней весной.'],
+      ['vote', 'голосовать', 'глаг.', 'Millions of people vote in November.', 'Миллионы людей голосуют в ноябре.'],
+      ['policy', 'политика, курс', 'сущ.', 'The new policy helps small local farmers.', 'Новая политика помогает мелким местным фермерам.'],
+      ['protest', 'протест', 'сущ.', 'The protest stayed peaceful all afternoon.', 'Протест оставался мирным весь день.'],
+      ['reform', 'реформа', 'сущ.', 'The reform changed how schools are funded.', 'Реформа изменила финансирование школ.'],
+      ['minister', 'министр', 'сущ.', 'The minister promised more money for hospitals.', 'Министр обещал больше денег больницам.'],
+      ['parliament', 'парламент', 'сущ.', 'The parliament meets again on Tuesday morning.', 'Парламент снова заседает во вторник утром.'],
+      ['campaign', 'кампания', 'сущ.', 'Her campaign focused on cheaper housing.', 'Её кампания была посвящена более дешёвому жилью.'],
+      ['candidate', 'кандидат', 'сущ.', 'Every candidate spoke for ten short minutes.', 'Каждый кандидат говорил десять коротких минут.'],
+      ['democracy', 'демократия', 'сущ.', 'True democracy needs patience and honest people.', 'Настоящей демократии нужны терпение и честные люди.'],
+      ['opposition', 'оппозиция', 'сущ.', 'The opposition voted against the new budget.', 'Оппозиция проголосовала против нового бюджета.'],
+      ['majority', 'большинство', 'сущ.', 'A small majority supported the final plan.', 'Небольшое большинство поддержало итоговый план.'],
+      ['debate', 'дебаты', 'сущ.', 'The debate lasted four noisy hours.', 'Дебаты длились четыре шумных часа.'],
+      ['corruption', 'коррупция', 'сущ.', 'Quiet corruption makes honest business impossible.', 'Тихая коррупция делает честный бизнес невозможным.'],
+      ['official', 'чиновник', 'сущ.', 'One official refused to answer the question.', 'Один чиновник отказался отвечать на вопрос.'],
+      ['petition', 'петиция', 'сущ.', 'Thousands signed the petition for cleaner water.', 'Тысячи людей подписали петицию за чистую воду.'],
+      ['taxpayer', 'налогоплательщик', 'сущ.', 'Every taxpayer deserves a clear explanation.', 'Каждый налогоплательщик заслуживает ясного объяснения.'],
+      ['treaty', 'договор, соглашение', 'сущ.', 'Both sides signed the treaty in June.', 'Обе стороны подписали соглашение в июне.']
+    ]},
+    { id: 'technology', title: 'Технологии и интернет', words: [
+      ['algorithm', 'алгоритм', 'сущ.', 'The algorithm suggests videos I never wanted.', 'Алгоритм предлагает видео, которых я не хотел.'],
+      ['network', 'сеть', 'сущ.', 'The whole network went down at noon.', 'Вся сеть упала в полдень.'],
+      ['security', 'безопасность', 'сущ.', 'Good security protects both data and people.', 'Хорошая безопасность защищает и данные, и людей.'],
+      ['database', 'база данных', 'сущ.', 'The database holds every old customer record.', 'База данных хранит каждую старую запись клиента.'],
+      ['update', 'обновлять', 'глаг.', 'Please update the app before Friday.', 'Пожалуйста, обнови приложение до пятницы.'],
+      ['download', 'скачивать', 'глаг.', 'I download the files every Sunday morning.', 'Я скачиваю файлы каждое воскресенье утром.'],
+      ['upload', 'загружать', 'глаг.', 'She will upload the photos tonight.', 'Сегодня вечером она загрузит фотографии.'],
+      ['browser', 'браузер', 'сущ.', 'My browser keeps closing without any warning.', 'Мой браузер закрывается без предупреждения.'],
+      ['server', 'сервер', 'сущ.', 'The server was slow all day yesterday.', 'Вчера сервер был медленным весь день.'],
+      ['encrypt', 'шифровать', 'глаг.', 'They encrypt every message before sending it.', 'Они шифруют каждое сообщение перед отправкой.'],
+      ['hacker', 'хакер', 'сущ.', 'A hacker tried to open the account.', 'Хакер попытался открыть счёт.'],
+      ['malware', 'вредоносная программа', 'сущ.', 'The malware deleted half of the files.', 'Вредоносная программа удалила половину файлов.'],
+      ['backup', 'резервная копия', 'сущ.', 'Keep a backup on a separate drive.', 'Держи резервную копию на отдельном диске.'],
+      ['wireless', 'беспроводной', 'прил.', 'The wireless connection works upstairs only.', 'Беспроводное соединение работает только наверху.'],
+      ['stream', 'транслировать', 'глаг.', 'They stream the concert every summer night.', 'Они транслируют концерт каждый летний вечер.'],
+      ['click', 'щёлкать, нажимать', 'глаг.', 'Just click the green button twice.', 'Просто нажми на зелёную кнопку дважды.'],
+      ['search', 'искать', 'глаг.', 'I search the library almost every day.', 'Я ищу в библиотеке почти каждый день.'],
+      ['access', 'получать доступ', 'глаг.', 'You cannot access these files without permission.', 'Без разрешения ты не получишь доступ к этим файлам.']
     ]}
   ];
 
@@ -1465,6 +1761,74 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       ['tendency', 'склонность', 'сущ.', 'I have a tendency to worry too early.', 'У меня есть склонность волноваться слишком рано.'],
       ['vague', 'расплывчатый', 'прил.', 'His answer was vague and slightly defensive.', 'Его ответ был расплывчатым и слегка защитным.'],
       ['inevitable', 'неизбежный', 'прил.', 'Some tiredness is inevitable after long work.', 'Некоторая усталость неизбежна после долгой работы.']
+    ]},
+    { id: 'psychology', title: 'Психология', words: [
+      ['cognition', 'познание, мышление', 'сущ.', 'Sleep clearly improves cognition and steady mood.', 'Сон явно улучшает мышление и ровное настроение.'],
+      ['empathy', 'сопереживание', 'сущ.', 'Real empathy costs nothing and changes whole conversations.', 'Настоящее сопереживание ничего не стоит и меняет весь разговор.'],
+      ['trauma', 'травма, потрясение', 'сущ.', 'She spoke about her trauma without any self-pity.', 'Она говорила о своей травме без жалости к себе.'],
+      ['motivation', 'мотивация', 'сущ.', 'My motivation drops sharply after two sleepless nights.', 'Моя мотивация резко падает после двух бессонных ночей.'],
+      ['resilience', 'устойчивость, стойкость', 'сущ.', 'Her resilience impressed everyone during that difficult year.', 'Её стойкость впечатлила всех в тот трудный год.'],
+      ['compulsion', 'навязчивое влечение', 'сущ.', 'He felt a strange compulsion to check the door.', 'Он чувствовал странное навязчивое желание проверить дверь.'],
+      ['attachment', 'привязанность', 'сущ.', 'Early attachment shapes how children meet new people.', 'Ранняя привязанность определяет, как дети встречают новых людей.'],
+      ['temperament', 'темперамент', 'сущ.', 'His calm temperament helps during long, noisy meetings.', 'Его спокойный темперамент помогает на долгих шумных встречах.'],
+      ['phobia', 'фобия', 'сущ.', 'A small phobia can grow into daily avoidance.', 'Небольшая фобия может вырасти в ежедневное избегание.'],
+      ['burnout', 'выгорание', 'сущ.', 'Quiet burnout crept in after months of overtime.', 'Тихое выгорание подкралось после месяцев переработок.'],
+      ['catharsis', 'катарсис, очищение', 'сущ.', 'Writing the letter gave me a quiet catharsis.', 'Написание письма дало мне тихое облегчение.'],
+      ['aversion', 'отвращение, неприязнь', 'сущ.', 'I felt sudden aversion to that sweet smell.', 'Я почувствовал внезапное отвращение к тому сладкому запаху.'],
+      ['introspection', 'самонаблюдение', 'сущ.', 'Honest introspection often starts with one simple question.', 'Честное самонаблюдение часто начинается с одного простого вопроса.'],
+      ['suppress', 'подавлять', 'глаг.', 'We suppress feelings until they return much louder.', 'Мы подавляем чувства, пока они не возвращаются гораздо громче.'],
+      ['cope', 'справляться', 'глаг.', 'Short walks help me cope with heavy weeks.', 'Короткие прогулки помогают мне справляться с тяжёлыми неделями.']
+    ]},
+    { id: 'education', title: 'Образование', words: [
+      ['literacy', 'грамотность', 'сущ.', 'Adult literacy classes fill up very quickly here.', 'Занятия по грамотности для взрослых здесь заполняются очень быстро.'],
+      ['numeracy', 'счётная грамотность', 'сущ.', 'Basic numeracy matters more than people usually admit.', 'Базовая счётная грамотность важнее, чем обычно признают.'],
+      ['syllabus', 'учебный план курса', 'сущ.', 'The syllabus lists every reading for the term.', 'Учебный план курса перечисляет всё чтение на семестр.'],
+      ['enrolment', 'зачисление, запись', 'сущ.', 'Enrolment for the evening course closes next Friday.', 'Запись на вечерний курс закрывается в следующую пятницу.'],
+      ['pedagogy', 'педагогика', 'сущ.', 'Her pedagogy mixes quiet reading with loud debates.', 'Её педагогика смешивает тихое чтение с громкими спорами.'],
+      ['mentor', 'наставник', 'сущ.', 'A patient mentor saved me months of guessing.', 'Терпеливый наставник сберёг мне месяцы догадок.'],
+      ['tutor', 'репетитор', 'сущ.', 'My tutor explains grammar without any rush.', 'Мой репетитор объясняет грамматику без всякой спешки.'],
+      ['aptitude', 'способность, склонность', 'сущ.', 'He showed real aptitude for difficult languages.', 'Он показал настоящую способность к трудным языкам.'],
+      ['dissertation', 'дипломная работа', 'сущ.', 'Her dissertation explores how children learn metaphors.', 'Её работа исследует, как дети усваивают метафоры.'],
+      ['scholarship', 'стипендия', 'сущ.', 'The scholarship covers tuition and a small room.', 'Стипендия покрывает плату за обучение и маленькую комнату.'],
+      ['vocational', 'профессиональный', 'прил.', 'Vocational courses teach skills you use daily.', 'Профессиональные курсы дают навыки, которые нужны каждый день.'],
+      ['truancy', 'прогулы', 'сущ.', 'Truancy rose after the bus route was cut.', 'Прогулы выросли после отмены автобусного маршрута.'],
+      ['dropout', 'отсев', 'сущ.', 'The dropout rate fell after teachers started calling families.', 'Доля отсева упала после того, как учителя начали звонить семьям.'],
+      ['qualification', 'квалификация', 'сущ.', 'A teaching qualification opens several quiet doors.', 'Педагогическая квалификация открывает несколько тихих дверей.'],
+      ['cohort', 'поток учащихся', 'сущ.', 'This cohort finishes the course in two years.', 'Этот поток заканчивает курс через два года.']
+    ]},
+    { id: 'economics', title: 'Экономика', words: [
+      ['inflation', 'инфляция', 'сущ.', 'Inflation quietly ate half of our small savings.', 'Инфляция тихо съела половину наших небольших сбережений.'],
+      ['recession', 'спад, рецессия', 'сущ.', 'The recession closed three shops on our street.', 'Спад закрыл три магазина на нашей улице.'],
+      ['subsidy', 'субсидия', 'сущ.', 'A small subsidy keeps the village bus running.', 'Небольшая субсидия держит деревенский автобус на ходу.'],
+      ['tariff', 'пошлина', 'сущ.', 'The new tariff raised prices on imported steel.', 'Новая пошлина подняла цены на ввозимую сталь.'],
+      ['monopoly', 'монополия', 'сущ.', 'One firm holds a near monopoly on local water.', 'Одна фирма держит почти монополию на местную воду.'],
+      ['deficit', 'дефицит', 'сущ.', 'The budget deficit grew again this spring.', 'Дефицит бюджета снова вырос этой весной.'],
+      ['surplus', 'излишек, профицит', 'сущ.', 'They sold the surplus grain at the autumn market.', 'Они продали излишек зерна на осеннем рынке.'],
+      ['austerity', 'жёсткая экономия', 'сущ.', 'Years of austerity left the library short of staff.', 'Годы жёсткой экономии оставили библиотеку без работников.'],
+      ['stimulus', 'стимулирующая мера', 'сущ.', 'The stimulus helped small shops survive the winter.', 'Стимулирующие меры помогли маленьким магазинам пережить зиму.'],
+      ['liquidity', 'ликвидность', 'сущ.', 'Banks worried about liquidity during that short panic.', 'Банки беспокоились о ликвидности в ту короткую панику.'],
+      ['dividend', 'дивиденд', 'сущ.', 'The company paid a modest dividend this year.', 'Компания выплатила скромный дивиденд в этом году.'],
+      ['commodity', 'сырьевой товар', 'сущ.', 'Coffee is a commodity traded across many borders.', 'Кофе — сырьевой товар, которым торгуют через много границ.'],
+      ['speculation', 'спекуляция, домыслы', 'сущ.', 'Wild speculation pushed the price up for weeks.', 'Бурные спекуляции неделями подталкивали цену вверх.'],
+      ['stagnation', 'застой', 'сущ.', 'Long stagnation made young workers move abroad.', 'Долгий застой заставил молодых работников уехать за границу.'],
+      ['volatility', 'нестабильность, волатильность', 'сущ.', 'Currency volatility makes long contracts hard to plan.', 'Колебания валюты мешают планировать долгие контракты.']
+    ]},
+    { id: 'media-discourse', title: 'Медиа и риторика', words: [
+      ['propaganda', 'пропаганда', 'сущ.', 'Wartime propaganda used simple pictures and loud slogans.', 'Военная пропаганда использовала простые картинки и громкие лозунги.'],
+      ['framing', 'подача, рамка', 'сущ.', 'Careful framing turns the same fact into different stories.', 'Аккуратная подача превращает один факт в разные истории.'],
+      ['spin', 'выгодная подача', 'сущ.', 'The minister put a clever spin on bad news.', 'Министр придал плохим новостям ловкую выгодную подачу.'],
+      ['discourse', 'дискурс, обсуждение', 'сущ.', 'Public discourse became louder and much less patient.', 'Публичный дискурс стал громче и куда менее терпеливым.'],
+      ['disinformation', 'дезинформация', 'сущ.', 'Disinformation spreads faster than any careful correction.', 'Дезинформация распространяется быстрее любого аккуратного опровержения.'],
+      ['polarisation', 'поляризация', 'сущ.', 'Growing polarisation makes quiet compromise almost impossible.', 'Растущая поляризация делает тихий компромисс почти невозможным.'],
+      ['pundit', 'обозреватель', 'сущ.', 'One famous pundit predicted the opposite again.', 'Один известный обозреватель снова предсказал обратное.'],
+      ['editorial', 'передовица', 'сущ.', 'The editorial called for calm and honest numbers.', 'Передовица призывала к спокойствию и честным цифрам.'],
+      ['satire', 'сатира', 'сущ.', 'Good satire exposes fear without naming any enemy.', 'Хорошая сатира вскрывает страх, не называя врага.'],
+      ['slander', 'клевета (устная)', 'сущ.', 'He sued the paper for slander last spring.', 'Прошлой весной он подал в суд на газету за клевету.'],
+      ['libel', 'клевета в печати', 'сущ.', 'The magazine settled the libel case quietly.', 'Журнал тихо урегулировал дело о клевете.'],
+      ['euphemism', 'эвфемизм', 'сущ.', 'That phrase is a polite euphemism for sacking people.', 'Эта фраза — вежливый эвфемизм для увольнения людей.'],
+      ['clickbait', 'кликбейт', 'сущ.', 'Headlines full of clickbait slowly destroy reader trust.', 'Заголовки, полные кликбейта, постепенно разрушают доверие читателей.'],
+      ['jargon', 'профессиональный жаргон', 'сущ.', 'Technical jargon hides simple ideas from ordinary readers.', 'Технический жаргон прячет простые идеи от обычных читателей.'],
+      ['hype', 'ажиотаж, шумиха', 'сущ.', 'The launch hype faded within two short weeks.', 'Ажиотаж вокруг запуска угас за две короткие недели.']
     ]}
   ];
 
@@ -1537,6 +1901,74 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       ['concise', 'краткий', 'прил.', 'Keep the report concise and quietly direct.', 'Держи отчёт кратким и спокойно прямым.'],
       ['engage', 'вовлекать', 'глаг.', 'Stories engage people more than numbers do.', 'Истории вовлекают людей больше, чем цифры.'],
       ['stance', 'позиция', 'сущ.', 'The paper takes a gentle stance on both sides.', 'Статья занимает мягкую позицию по обеим сторонам.']
+    ]},
+    { id: 'literature', title: 'Литература и искусство', words: [
+      ['metaphor', 'метафора', 'сущ.', 'That metaphor carries the whole poem very quietly.', 'Эта метафора очень тихо держит всё стихотворение.'],
+      ['allegory', 'аллегория', 'сущ.', 'The novel reads as a gentle allegory of grief.', 'Роман читается как мягкая аллегория горя.'],
+      ['prose', 'проза', 'сущ.', 'Her prose moves slowly and never wastes a word.', 'Её проза движется медленно и не тратит слов зря.'],
+      ['verse', 'стих, строфа', 'сущ.', 'He wrote the whole verse on a paper napkin.', 'Он написал весь стих на бумажной салфетке.'],
+      ['aesthetic', 'эстетический', 'прил.', 'Their aesthetic taste is spare, warm and old.', 'Их эстетический вкус строг, тёпл и старомоден.'],
+      ['grotesque', 'гротескный', 'прил.', 'The mask was grotesque, yet strangely beautiful.', 'Маска была гротескной, но странно красивой.'],
+      ['imagery', 'образность', 'сущ.', 'Winter imagery fills every page of that book.', 'Зимняя образность заполняет каждую страницу той книги.'],
+      ['symbolism', 'символизм', 'сущ.', 'The symbolism of the closed gate stays unclear.', 'Символизм закрытых ворот остаётся неясным.'],
+      ['alliteration', 'аллитерация', 'сущ.', 'Careful alliteration makes the slogan easy to remember.', 'Аккуратная аллитерация делает лозунг легко запоминающимся.'],
+      ['stanza', 'строфа', 'сущ.', 'The last stanza repeats the very first line.', 'Последняя строфа повторяет самую первую строку.'],
+      ['sonnet', 'сонет', 'сущ.', 'She read one sonnet and closed the book.', 'Она прочитала один сонет и закрыла книгу.'],
+      ['motif', 'мотив, повторяющийся образ', 'сущ.', 'A broken clock returns as a quiet motif.', 'Сломанные часы возвращаются тихим мотивом.'],
+      ['protagonist', 'главный герой', 'сущ.', 'The protagonist never explains why she left.', 'Главная героиня так и не объясняет, почему ушла.'],
+      ['epilogue', 'эпилог', 'сущ.', 'The epilogue answers questions the story avoided.', 'Эпилог отвечает на вопросы, которых история избегала.'],
+      ['pathos', 'пафос, трогательность', 'сущ.', 'The final scene finds pathos without any shouting.', 'Финальная сцена находит трогательность без всяких криков.']
+    ]},
+    { id: 'philosophy', title: 'Наука и философия', words: [
+      ['ontology', 'онтология', 'сущ.', 'His ontology begins with relations, not with things.', 'Его онтология начинается со связей, а не с вещей.'],
+      ['epistemology', 'эпистемология', 'сущ.', 'Her epistemology treats doubt as a useful tool.', 'Её эпистемология считает сомнение полезным инструментом.'],
+      ['empirical', 'эмпирический', 'прил.', 'We need empirical support, not another elegant story.', 'Нам нужна эмпирическая опора, а не ещё одна изящная история.'],
+      ['axiom', 'аксиома', 'сущ.', 'The whole proof rests on one simple axiom.', 'Всё доказательство держится на одной простой аксиоме.'],
+      ['paradigm', 'парадигма', 'сущ.', 'A new paradigm slowly replaced the old model.', 'Новая парадигма постепенно заменила старую модель.'],
+      ['inference', 'вывод, умозаключение', 'сущ.', 'Your inference is clever but still unproven.', 'Твой вывод остроумен, но всё ещё не доказан.'],
+      ['determinism', 'детерминизм', 'сущ.', 'Hard determinism leaves little room for real regret.', 'Жёсткий детерминизм оставляет мало места настоящему сожалению.'],
+      ['dialectic', 'диалектика', 'сущ.', 'Their dialectic moves from conflict to a working compromise.', 'Их диалектика ведёт от конфликта к рабочему компромиссу.'],
+      ['dogma', 'догма', 'сущ.', 'Blind dogma closes doors that questions could open.', 'Слепая догма закрывает двери, которые могли бы открыть вопросы.'],
+      ['scepticism', 'скептицизм', 'сущ.', 'Healthy scepticism protects us from confident nonsense.', 'Здоровый скептицизм защищает нас от уверенной чепухи.'],
+      ['relativism', 'релятивизм', 'сущ.', 'Simple relativism cannot explain why some claims fail.', 'Простой релятивизм не объясняет, почему некоторые утверждения рушатся.'],
+      ['causality', 'причинность', 'сущ.', 'Causality is harder to prove than any correlation.', 'Причинность доказать труднее, чем любую корреляцию.'],
+      ['morality', 'нравственность', 'сущ.', 'Morality begins where easy answers stop working.', 'Нравственность начинается там, где простые ответы перестают работать.'],
+      ['virtue', 'добродетель', 'сущ.', 'Patience is a virtue nobody praises enough.', 'Терпение — добродетель, которую мало кто хвалит.'],
+      ['premise', 'посылка, предпосылка', 'сущ.', 'The argument fails because the first premise is false.', 'Довод рушится, потому что первая посылка ложна.']
+    ]},
+    { id: 'formal-style', title: 'Формальный стиль', words: [
+      ['hereby', 'настоящим', 'нареч.', 'The parties hereby agree to all terms above.', 'Стороны настоящим соглашаются со всеми условиями выше.'],
+      ['thereof', 'от этого, из него', 'нареч.', 'The buyer accepted all goods and every risk thereof.', 'Покупатель принял все товары и все связанные с ними риски.'],
+      ['pursuant', 'согласно (чему-либо)', 'прил.', 'Pursuant to clause five, the deadline moves forward.', 'Согласно пятому пункту срок переносится.'],
+      ['aforementioned', 'вышеупомянутый', 'прил.', 'The aforementioned papers were sent to the court.', 'Вышеупомянутые документы были отправлены в суд.'],
+      ['notwithstanding', 'несмотря на', 'предл.', 'Notwithstanding the delay, the contract stays valid.', 'Несмотря на задержку, договор остаётся действительным.'],
+      ['herein', 'в этом документе', 'нареч.', 'The duties described herein apply to every member.', 'Обязанности, описанные здесь, касаются каждого участника.'],
+      ['whereby', 'посредством которого', 'нареч.', 'They signed a deal whereby costs are shared equally.', 'Они подписали сделку, по которой расходы делятся поровну.'],
+      ['henceforth', 'впредь', 'нареч.', 'Henceforth all invoices go through the main office.', 'Впредь все счета проходят через главный офис.'],
+      ['thereby', 'тем самым', 'нареч.', 'She signed the form, thereby accepting every listed condition.', 'Она подписала бланк, тем самым приняв все перечисленные условия.'],
+      ['thereafter', 'после этого', 'нареч.', 'The notice takes effect shortly thereafter in writing.', 'Уведомление вступает в силу вскоре после этого в письменной форме.'],
+      ['therein', 'в нём, в этом', 'нареч.', 'The report lists the figures and comments therein.', 'В отчёте перечислены цифры и комментарии к ним.'],
+      ['forthwith', 'незамедлительно', 'нареч.', 'The tenant must vacate the flat forthwith.', 'Арендатор должен незамедлительно освободить квартиру.'],
+      ['heretofore', 'до сих пор, ранее', 'нареч.', 'All rules heretofore adopted still apply today.', 'Все ранее принятые правила действуют и сегодня.'],
+      ['hereunder', 'по настоящему документу', 'нареч.', 'Any claim hereunder must be filed within thirty days.', 'Любая претензия по этому документу подаётся в течение тридцати дней.'],
+      ['wherein', 'в котором', 'нареч.', 'This is the clause wherein our duties appear.', 'Это тот пункт, в котором изложены наши обязанности.']
+    ]},
+    { id: 'idioms-2', title: 'Идиомы и выражения II', words: [
+      ['aloof', 'отстранённый, холодный', 'прил.', 'She stayed aloof from the noisy office gossip.', 'Она держалась в стороне от шумных офисных сплетен.'],
+      ['jaded', 'пресыщенный, уставший', 'прил.', 'Years of touring left the singer jaded and quiet.', 'Годы гастролей оставили певицу пресыщенной и тихой.'],
+      ['cynical', 'циничный', 'прил.', 'I am cynical about promises made after midnight.', 'Я циничен насчёт обещаний, данных после полуночи.'],
+      ['smug', 'самодовольный', 'прил.', 'His smug smile faded when the figures arrived.', 'Его самодовольная улыбка угасла, когда пришли цифры.'],
+      ['wary', 'насторожённый', 'прил.', 'Be wary of advice that costs nothing.', 'Будь насторожен с советами, которые ничего не стоят.'],
+      ['cheeky', 'дерзкий, нахальный', 'прил.', 'A cheeky reply saved the awkward conversation.', 'Дерзкий ответ спас неловкий разговор.'],
+      ['gritty', 'жёсткий, бескомпромиссный', 'прил.', 'The film shows a gritty, honest side of work.', 'Фильм показывает жёсткую и честную сторону работы.'],
+      ['quirky', 'с причудами, необычный', 'прил.', 'Her quirky notes make the report easy to read.', 'Её необычные заметки делают отчёт удобным для чтения.'],
+      ['clumsy', 'неуклюжий', 'прил.', 'His clumsy apology somehow made everyone laugh.', 'Его неуклюжие извинения почему-то всех рассмешили.'],
+      ['nosy', 'любопытный, лезущий не в своё дело', 'прил.', 'A nosy neighbour asked about the new car.', 'Любопытный сосед расспрашивал про новую машину.'],
+      ['witty', 'остроумный', 'прил.', 'She writes witty lines without trying too hard.', 'Она пишет остроумные строки без лишних усилий.'],
+      ['grumpy', 'ворчливый, брюзгливый', 'прил.', 'He gets grumpy before his first cup of tea.', 'Он становится ворчливым до первой чашки чая.'],
+      ['gloat', 'злорадствовать', 'глаг.', 'Try not to gloat when your rival fails.', 'Постарайся не злорадствовать, когда соперник терпит неудачу.'],
+      ['scoff', 'насмехаться, фыркать', 'глаг.', 'Older engineers scoff at every new fashion.', 'Старшие инженеры насмехаются над каждой новой модой.'],
+      ['yearn', 'тосковать, страстно желать', 'глаг.', 'Some evenings I yearn for a silent house.', 'Некоторыми вечерами я тоскую по тихому дому.']
     ]}
   ];
 
@@ -2211,7 +2643,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
         'to-be', 'pronouns', 'this-that', 'articles', 'there-is', 'plurals',
         'present-simple', 'have-got', 'can', 'prepositions', 'questions'
       ],
-      words: ['basics', 'home', 'food', 'feelings', 'actions']
+      words: ['basics', 'home', 'food', 'feelings', 'actions', 'clothes', 'weather']
     },
     {
       id: 'a2',
@@ -2222,7 +2654,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
         'present-continuous', 'past-simple', 'future', 'quantifiers', 'countable',
         'comparisons', 'modals', 'too-enough', 'conjunctions', 'how-often', 'would-like'
       ],
-      words: ['city', 'work', 'health', 'time', 'shopping', 'travel', 'nature', 'describe', 'tech']
+      words: ['city', 'work', 'health', 'time', 'shopping', 'travel', 'nature', 'describe', 'tech',
+        'eating-out', 'hobbies']
     },
     {
       id: 'b1',
@@ -2234,7 +2667,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
         'conditionals-1', 'conditionals-2', 'relative-clauses', 'question-tags',
         'so-such', 'reported-speech', 'gerund-infinitive', 'adverbs-degree'
       ],
-      words: ['work-life', 'opinions', 'society']
+      words: ['work-life', 'opinions', 'society', 'travel-trouble', 'health-habits', 'home-life', 'character']
     },
     {
       id: 'b2',
@@ -2246,7 +2679,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
         'modals-deduction', 'inversion', 'causative', 'linking-words',
         'wish-if-only', 'relative-defining', 'reported-speech-b2', 'gerund-infinitive-advanced'
       ],
-      words: ['media', 'environment', 'science']
+      words: ['media', 'environment', 'science', 'money-banking', 'law-rules', 'politics', 'technology']
     },
     {
       id: 'c1',
@@ -2259,7 +2692,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
         'cleft-sentences', 'modals-past', 'phrasal-verbs', 'mixed-tenses-narrative',
         'discourse-markers'
       ],
-      words: ['academic', 'business', 'abstract']
+      words: ['academic', 'business', 'abstract', 'psychology', 'education', 'economics', 'media-discourse']
     },
     {
       id: 'c2',
@@ -2272,7 +2705,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
         'register-shifts', 'syntactic-flexibility', 'nominalisation-academic',
         'layered-conditionals', 'ambiguity-disambiguation', 'rhetoric-grammar'
       ],
-      words: ['nuance', 'idioms', 'rhetoric']
+      words: ['nuance', 'idioms', 'rhetoric', 'literature', 'philosophy', 'formal-style', 'idioms-2']
     }
   ];
 
@@ -2282,6 +2715,26 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
   data.levelById = function (id) {
     return data.LEVELS.find(lv => lv.id === id) || null;
+  };
+
+  data.themeById = function (id) {
+    return (data.TOPICS || []).find(t => t.id === id) || null;
+  };
+
+  /** Все слова уровня (по id тем словаря). */
+  data.levelWords = function (levelId) {
+    const lv = data.levelById(levelId);
+    if (!lv) return [];
+    const ids = {};
+    (lv.words || []).forEach(id => { ids[id] = 1; });
+    // в темах лежат кортежи, а готовые объекты слов — в data.WORDS
+    return (data.WORDS || []).filter(w => ids[w.topic]);
+  };
+
+  /** Уровень, к которому относится слово (по теме слова). */
+  data.levelOfWord = function (w) {
+    const lv = w && data.LEVELS.find(x => (x.words || []).indexOf(w.topic) >= 0);
+    return lv || null;
   };
 
   /** Тема закрыта, если лучший результат не ниже 60%. */
@@ -2604,18 +3057,25 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
     });
   };
 
-  /** План занятия: повторения (не больше ~60% цели) + новые слова. */
-  store.planSession = function (goal) {
+  /** План занятия: повторения (не больше ~60% цели) + новые слова.
+      levelId — необязательно: тогда берутся только слова этого уровня. */
+  store.planSession = function (goal, levelId) {
     const g = U.clamp(int(goal || state.settings.goal, 10, 1, 100), 1, 100);
-    const due = store.dueWords();
-    const news = store.newWords();
+    const lv = levelId && data.levelById ? data.levelById(levelId) : null;
+    const allowed = lv ? {} : null;
+    if (lv) data.levelWords(levelId).forEach(w => { allowed[w.en] = 1; });
+    const keep = w => !allowed || allowed[w.en];
+    const due = store.dueWords().filter(keep);
+    const news = store.newWords().filter(keep);
     const newTarget = Math.max(2, Math.round(g * 0.4));
     const dueTake = due.slice(0, Math.max(0, g - newTarget));
     const newTake = news.slice(0, Math.max(0, g - dueTake.length));
     return {
       items: U.shuffle(dueTake.concat(newTake)).map(w => w.en),
       dueCount: due.length,
-      newCount: newTake.length
+      newCount: newTake.length,
+      level: lv ? lv.id : '',
+      levelLabel: lv ? lv.label : ''
     };
   };
 
@@ -3253,6 +3713,17 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
   /** Текущее занятие (живёт, пока не выйдешь или не закончишь). */
   let session = null;
+  /** Ограничение по уровню: '' — все слова, иначе id уровня. */
+  let level = '';
+
+  function levelHome() {
+    return level ? '#/learn/' + level : '#/learn';
+  }
+
+  function levelLabel() {
+    const lv = level && data.levelById ? data.levelById(level) : null;
+    return lv ? lv.label : '';
+  }
 
   function topicTitle(id) {
     const t = data.TOPICS.find(x => x.id === id);
@@ -3298,9 +3769,26 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
   /* ---------- главный экран ---------- */
 
+  /** Счётчики слов: для выбранного уровня или по всему словарю. */
+  function wordCounts() {
+    const st = store.stats();
+    if (!level) return { known: st.known, learning: st.learning, newCount: st.newCount, due: st.due, total: st.totalWords };
+    const today = U.todayISO();
+    let known = 0, learning = 0, newCount = 0, due = 0;
+    const words = data.levelWords(level);
+    words.forEach(w => {
+      const p = store.wordProgress(w.en);
+      if (!p || !p.seen) { newCount += 1; return; }
+      if (p.box >= 3) known += 1; else learning += 1;
+      if (p.due <= today) due += 1;
+    });
+    return { known, learning, newCount, due, total: words.length };
+  }
+
   function renderHome(view) {
     const st = store.stats();
-    const plan = store.planSession();
+    const counts = wordCounts();
+    const plan = store.planSession(undefined, level);
     const goal = store.settings().goal;
 
     const todayPct = U.clamp(Math.round(st.todayCards / goal * 100), 0, 100);
@@ -3316,6 +3804,11 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
     }
 
     view.innerHTML =
+      (level && levelLabel()
+        ? '<div class="learn-level"><span class="learn-level-badge">' + U.esc(levelLabel()) + '</span>' +
+          '<span class="learn-level-note">только этого уровня</span>' +
+          '<button type="button" class="link-btn" data-goto="#/learn">Все слова →</button></div>'
+        : '') +
       '<div class="view-head"><h1>Привет!</h1>' +
       '<p class="sub">Слова и грамматика — понемногу каждый день</p></div>' +
       corrupt +
@@ -3330,16 +3823,19 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       (hasCards
         ? '<p class="hero-hint">Повторить: <b>' + plan.dueCount + '</b> · Новые: <b>' + plan.newCount + '</b></p>' +
           '<button type="button" class="btn primary big" data-action="start">Учить слова</button>'
-        : '<p class="hero-hint ok">На сегодня всё повторено! Новые слова закончились — самое время для грамматики.</p>' +
-          '<button type="button" class="btn big" data-goto="#/grammar">Перейти к грамматике</button>') +
+        : level
+          ? '<p class="hero-hint ok">Слова уровня на сегодня повторены. Можно перейти на другой уровень или ко всей лексике.</p>' +
+            '<button type="button" class="btn big" data-goto="#/learn">Учить все слова</button>'
+          : '<p class="hero-hint ok">На сегодня всё повторено! Новые слова закончились — самое время для грамматики.</p>' +
+            '<button type="button" class="btn big" data-goto="#/grammar">Перейти к грамматике</button>') +
       '</section>' +
 
       '<section class="card stat-card">' +
       '<div class="mini-stats">' +
-      '<div><b>' + st.known + '</b><span>знаю</span></div>' +
-      '<div><b>' + st.learning + '</b><span>учу</span></div>' +
-      '<div><b>' + st.newCount + '</b><span>новых</span></div>' +
-      '<div><b>' + st.due + '</b><span>к повторению</span></div>' +
+      '<div><b>' + counts.known + '</b><span>знаю</span></div>' +
+      '<div><b>' + counts.learning + '</b><span>учу</span></div>' +
+      '<div><b>' + counts.newCount + '</b><span>новых</span></div>' +
+      '<div><b>' + counts.due + '</b><span>к повторению</span></div>' +
       '</div>' +
       '<button type="button" class="link-btn" data-goto="#/mix">Микс дня: 10 заданий →</button>' +
       '<button type="button" class="link-btn" data-goto="#/path">Мой путь →</button>' +
@@ -3369,12 +3865,13 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   }
 
   function startSession() {
-    const plan = store.planSession();
+    const plan = store.planSession(undefined, level);
     if (!plan.items.length) {
       E.toast('На сегодня всё повторено');
       return;
     }
     session = {
+      level: level,
       queue: plan.items.slice(),
       initial: plan.items.length,
       answered: 0,
@@ -3578,7 +4075,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
     session.done = true;
     const answered = Math.max(1, session.answered);
     const accuracy = U.pct(session.right, answered);
-    const more = store.planSession();
+    const more = store.planSession(undefined, session.level || level);
     const tomorrow = U.addDays(U.todayISO(), 1);
     let dueTomorrow = 0;
     data.WORDS.forEach(w => {
@@ -3620,7 +4117,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
     view.querySelector('[data-action="exit"]') &&
       view.querySelector('[data-action="exit"]').addEventListener('click', () => {
         session = null;
-        E.navigate('#/learn');
+        E.navigate(levelHome());
       });
   }
 
@@ -3670,7 +4167,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       }
       if (ev.target.closest('[data-action="exit"]')) {
         session = null;
-        E.navigate('#/learn');
+        E.navigate(levelHome());
       }
     }, { signal });
 
@@ -3709,7 +4206,14 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   /* ---------- точка входа ---------- */
 
   views.learn = {
-    render(view, signal) {
+    render(view, levelId, signal) {
+      // уровень задаётся адресом: #/learn/<id> — слова только этого уровня
+      const wanted = levelId && data.levelById && data.levelById(levelId) ? levelId : '';
+      if (wanted !== level) {
+        // смена уровня — начинаем новый набор
+        level = wanted;
+        if (session && !session.done) session = null;
+      }
       if (session && !session.done) renderSession(view, signal);
       else renderHome(view);
     }
@@ -3729,6 +4233,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
   let query = '';
   let filter = 'all';
+  let levelFilter = '';
   const openSet = {};
 
   const FILTERS = [
@@ -3739,6 +4244,16 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   ];
 
   const STATUS_LABEL = { new: 'новое', learning: 'учу', known: 'знаю' };
+
+  /** Слова с учётом выбранного уровня. */
+  function pool() {
+    if (!levelFilter) return data.WORDS;
+    const lv = data.levelById ? data.levelById(levelFilter) : null;
+    if (!lv) return data.WORDS;
+    const ids = {};
+    (lv.words || []).forEach(id => { ids[id] = 1; });
+    return data.WORDS.filter(w => ids[w.topic]);
+  }
 
   function matches(w) {
     const status = store.statusOf(w.en);
@@ -3772,7 +4287,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   function paintList(view) {
     const list = view.querySelector('[data-list]');
     if (!list) return;
-    const words = data.WORDS.filter(matches);
+    const words = pool().filter(matches);
     list.innerHTML = words.length
       ? words.map(rowHtml).join('')
       : '<div class="empty small"><div class="empty-ico">🔍</div><p>Ничего не нашлось. Попробуй другое слово.</p></div>';
@@ -3782,13 +4297,22 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
   function paintFilters(view) {
     const st = store.stats();
-    const counts = { all: data.WORDS.length, new: st.newCount, learning: st.learning, known: st.known };
+    const all = pool();
+    const counts = { all: all.length };
+    ['new', 'learning', 'known'].forEach(id => {
+      counts[id] = all.filter(w => store.statusOf(w.en) === id).length;
+    });
     view.querySelectorAll('[data-filter]').forEach(btn => {
       const id = btn.getAttribute('data-filter');
       btn.classList.toggle('is-on', id === filter);
       btn.setAttribute('aria-pressed', id === filter ? 'true' : 'false');
       const n = btn.querySelector('b');
       if (n) n.textContent = counts[id];
+    });
+    view.querySelectorAll('[data-level]').forEach(btn => {
+      const id = btn.getAttribute('data-level');
+      btn.classList.toggle('is-on', id === levelFilter);
+      btn.setAttribute('aria-pressed', id === levelFilter ? 'true' : 'false');
     });
   }
 
@@ -3798,6 +4322,13 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       '<div class="view-head"><h1>Слова</h1>' +
       '<p class="sub">' + data.WORDS.length + ' ' + U.plural(data.WORDS.length, 'слово', 'слова', 'слов') + ' от A1 до C2 · знаю ' + st.known + '</p></div>' +
       '<div class="search-wrap"><input type="search" class="inp" data-search placeholder="Найти слово или перевод…" value="' + U.esc(query) + '" autocomplete="off"></div>' +
+      '<div class="level-chips" role="group" aria-label="Фильтр по уровню">' +
+      '<button type="button" class="level-chip' + (levelFilter ? '' : ' is-on') + '" data-level="" aria-pressed="' + (levelFilter ? 'false' : 'true') + '">Все уровни</button>' +
+      (data.LEVELS || []).map(lv =>
+        '<button type="button" class="level-chip' + (levelFilter === lv.id ? ' is-on' : '') +
+        '" data-level="' + U.esc(lv.id) + '" aria-pressed="' + (levelFilter === lv.id) + '">' + U.esc(lv.label) + '</button>'
+      ).join('') +
+      '</div>' +
       '<div class="seg" role="group" aria-label="Фильтр слов">' +
       FILTERS.map(f => '<button type="button" class="seg-btn' + (f.id === filter ? ' is-on' : '') + '" data-filter="' + f.id + '" aria-pressed="' + (f.id === filter) + '">' +
         f.label + ' <b></b></button>').join('') +
@@ -3841,6 +4372,13 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       const f = ev.target.closest('[data-filter]');
       if (f) {
         filter = f.getAttribute('data-filter');
+        paintFilters(view);
+        paintList(view);
+        return;
+      }
+      const lv = ev.target.closest('[data-level]');
+      if (lv) {
+        levelFilter = lv.getAttribute('data-level') || '';
         paintFilters(view);
         paintList(view);
       }
@@ -4083,12 +4621,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
   /** Все слова уровня. */
   function levelWords(lv) {
-    const out = [];
-    (lv.words || []).forEach(id => {
-      const t = data.TOPICS.find(x => x.id === id);
-      if (t) out.push.apply(out, t.words);
-    });
-    return out;
+    return data.levelWords ? data.levelWords(lv.id) : [];
   }
 
   /** Сколько тем уровня закрыто и сколько слов «в памяти». */
@@ -4174,6 +4707,9 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       '<div class="level-words">' +
       '<span>Слов в памяти: <b>' + st.known + '</b> из ' + st.words + '</span>' +
       '<span>Темы: <b>' + st.done + '</b> из ' + st.total + '</span>' +
+      '</div>' +
+      '<div class="level-actions">' +
+      '<button type="button" class="btn sm" data-goto="#/learn/' + U.esc(lv.id) + '">Учить слова уровня</button>' +
       '</div>' +
       (shown.length
         ? '<div class="level-topics">' + shown.map(topicRow).join('') + '</div>'
@@ -5394,7 +5930,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
     const map = {
       path: () => E.views.path.render(view, signal),
-      learn: () => E.views.learn.render(view, signal),
+      learn: () => E.views.learn.render(view, r.params[0], signal),
       words: () => E.views.words.render(view, signal),
       grammar: () => E.views.grammar.render(view, signal),
       quiz: () => E.views.grammar.renderQuiz(view, r.params[0], signal),

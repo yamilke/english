@@ -1,5 +1,5 @@
 /* Офлайн-режим: кэшируем оболочку приложения. */
-const CACHE = 'english-v5';
+const CACHE = 'english-v6';
 const ASSETS = [
   './',
   './index.html',

@@ -69,7 +69,7 @@
 
     const map = {
       path: () => E.views.path.render(view, signal),
-      learn: () => E.views.learn.render(view, signal),
+      learn: () => E.views.learn.render(view, r.params[0], signal),
       words: () => E.views.words.render(view, signal),
       grammar: () => E.views.grammar.render(view, signal),
       quiz: () => E.views.grammar.renderQuiz(view, r.params[0], signal),

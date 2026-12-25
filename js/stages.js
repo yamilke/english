@@ -16,7 +16,7 @@
         'to-be', 'pronouns', 'this-that', 'articles', 'there-is', 'plurals',
         'present-simple', 'have-got', 'can', 'prepositions', 'questions'
       ],
-      words: ['basics', 'home', 'food', 'feelings', 'actions']
+      words: ['basics', 'home', 'food', 'feelings', 'actions', 'clothes', 'weather']
     },
     {
       id: 'a2',
@@ -27,7 +27,8 @@
         'present-continuous', 'past-simple', 'future', 'quantifiers', 'countable',
         'comparisons', 'modals', 'too-enough', 'conjunctions', 'how-often', 'would-like'
       ],
-      words: ['city', 'work', 'health', 'time', 'shopping', 'travel', 'nature', 'describe', 'tech']
+      words: ['city', 'work', 'health', 'time', 'shopping', 'travel', 'nature', 'describe', 'tech',
+        'eating-out', 'hobbies']
     },
     {
       id: 'b1',
@@ -39,7 +40,7 @@
         'conditionals-1', 'conditionals-2', 'relative-clauses', 'question-tags',
         'so-such', 'reported-speech', 'gerund-infinitive', 'adverbs-degree'
       ],
-      words: ['work-life', 'opinions', 'society']
+      words: ['work-life', 'opinions', 'society', 'travel-trouble', 'health-habits', 'home-life', 'character']
     },
     {
       id: 'b2',
@@ -51,7 +52,7 @@
         'modals-deduction', 'inversion', 'causative', 'linking-words',
         'wish-if-only', 'relative-defining', 'reported-speech-b2', 'gerund-infinitive-advanced'
       ],
-      words: ['media', 'environment', 'science']
+      words: ['media', 'environment', 'science', 'money-banking', 'law-rules', 'politics', 'technology']
     },
     {
       id: 'c1',
@@ -64,7 +65,7 @@
         'cleft-sentences', 'modals-past', 'phrasal-verbs', 'mixed-tenses-narrative',
         'discourse-markers'
       ],
-      words: ['academic', 'business', 'abstract']
+      words: ['academic', 'business', 'abstract', 'psychology', 'education', 'economics', 'media-discourse']
     },
     {
       id: 'c2',
@@ -77,7 +78,7 @@
         'register-shifts', 'syntactic-flexibility', 'nominalisation-academic',
         'layered-conditionals', 'ambiguity-disambiguation', 'rhetoric-grammar'
       ],
-      words: ['nuance', 'idioms', 'rhetoric']
+      words: ['nuance', 'idioms', 'rhetoric', 'literature', 'philosophy', 'formal-style', 'idioms-2']
     }
   ];
 
@@ -87,6 +88,26 @@
 
   data.levelById = function (id) {
     return data.LEVELS.find(lv => lv.id === id) || null;
+  };
+
+  data.themeById = function (id) {
+    return (data.TOPICS || []).find(t => t.id === id) || null;
+  };
+
+  /** Все слова уровня (по id тем словаря). */
+  data.levelWords = function (levelId) {
+    const lv = data.levelById(levelId);
+    if (!lv) return [];
+    const ids = {};
+    (lv.words || []).forEach(id => { ids[id] = 1; });
+    // в темах лежат кортежи, а готовые объекты слов — в data.WORDS
+    return (data.WORDS || []).filter(w => ids[w.topic]);
+  };
+
+  /** Уровень, к которому относится слово (по теме слова). */
+  data.levelOfWord = function (w) {
+    const lv = w && data.LEVELS.find(x => (x.words || []).indexOf(w.topic) >= 0);
+    return lv || null;
   };
 
   /** Тема закрыта, если лучший результат не ниже 60%. */

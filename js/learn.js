@@ -16,6 +16,17 @@
 
   /** Текущее занятие (живёт, пока не выйдешь или не закончишь). */
   let session = null;
+  /** Ограничение по уровню: '' — все слова, иначе id уровня. */
+  let level = '';
+
+  function levelHome() {
+    return level ? '#/learn/' + level : '#/learn';
+  }
+
+  function levelLabel() {
+    const lv = level && data.levelById ? data.levelById(level) : null;
+    return lv ? lv.label : '';
+  }
 
   function topicTitle(id) {
     const t = data.TOPICS.find(x => x.id === id);
@@ -61,9 +72,26 @@
 
   /* ---------- главный экран ---------- */
 
+  /** Счётчики слов: для выбранного уровня или по всему словарю. */
+  function wordCounts() {
+    const st = store.stats();
+    if (!level) return { known: st.known, learning: st.learning, newCount: st.newCount, due: st.due, total: st.totalWords };
+    const today = U.todayISO();
+    let known = 0, learning = 0, newCount = 0, due = 0;
+    const words = data.levelWords(level);
+    words.forEach(w => {
+      const p = store.wordProgress(w.en);
+      if (!p || !p.seen) { newCount += 1; return; }
+      if (p.box >= 3) known += 1; else learning += 1;
+      if (p.due <= today) due += 1;
+    });
+    return { known, learning, newCount, due, total: words.length };
+  }
+
   function renderHome(view) {
     const st = store.stats();
-    const plan = store.planSession();
+    const counts = wordCounts();
+    const plan = store.planSession(undefined, level);
     const goal = store.settings().goal;
 
     const todayPct = U.clamp(Math.round(st.todayCards / goal * 100), 0, 100);
@@ -79,6 +107,11 @@
     }
 
     view.innerHTML =
+      (level && levelLabel()
+        ? '<div class="learn-level"><span class="learn-level-badge">' + U.esc(levelLabel()) + '</span>' +
+          '<span class="learn-level-note">только этого уровня</span>' +
+          '<button type="button" class="link-btn" data-goto="#/learn">Все слова →</button></div>'
+        : '') +
       '<div class="view-head"><h1>Привет!</h1>' +
       '<p class="sub">Слова и грамматика — понемногу каждый день</p></div>' +
       corrupt +
@@ -93,16 +126,19 @@
       (hasCards
         ? '<p class="hero-hint">Повторить: <b>' + plan.dueCount + '</b> · Новые: <b>' + plan.newCount + '</b></p>' +
           '<button type="button" class="btn primary big" data-action="start">Учить слова</button>'
-        : '<p class="hero-hint ok">На сегодня всё повторено! Новые слова закончились — самое время для грамматики.</p>' +
-          '<button type="button" class="btn big" data-goto="#/grammar">Перейти к грамматике</button>') +
+        : level
+          ? '<p class="hero-hint ok">Слова уровня на сегодня повторены. Можно перейти на другой уровень или ко всей лексике.</p>' +
+            '<button type="button" class="btn big" data-goto="#/learn">Учить все слова</button>'
+          : '<p class="hero-hint ok">На сегодня всё повторено! Новые слова закончились — самое время для грамматики.</p>' +
+            '<button type="button" class="btn big" data-goto="#/grammar">Перейти к грамматике</button>') +
       '</section>' +
 
       '<section class="card stat-card">' +
       '<div class="mini-stats">' +
-      '<div><b>' + st.known + '</b><span>знаю</span></div>' +
-      '<div><b>' + st.learning + '</b><span>учу</span></div>' +
-      '<div><b>' + st.newCount + '</b><span>новых</span></div>' +
-      '<div><b>' + st.due + '</b><span>к повторению</span></div>' +
+      '<div><b>' + counts.known + '</b><span>знаю</span></div>' +
+      '<div><b>' + counts.learning + '</b><span>учу</span></div>' +
+      '<div><b>' + counts.newCount + '</b><span>новых</span></div>' +
+      '<div><b>' + counts.due + '</b><span>к повторению</span></div>' +
       '</div>' +
       '<button type="button" class="link-btn" data-goto="#/mix">Микс дня: 10 заданий →</button>' +
       '<button type="button" class="link-btn" data-goto="#/path">Мой путь →</button>' +
@@ -132,12 +168,13 @@
   }
 
   function startSession() {
-    const plan = store.planSession();
+    const plan = store.planSession(undefined, level);
     if (!plan.items.length) {
       E.toast('На сегодня всё повторено');
       return;
     }
     session = {
+      level: level,
       queue: plan.items.slice(),
       initial: plan.items.length,
       answered: 0,
@@ -341,7 +378,7 @@
     session.done = true;
     const answered = Math.max(1, session.answered);
     const accuracy = U.pct(session.right, answered);
-    const more = store.planSession();
+    const more = store.planSession(undefined, session.level || level);
     const tomorrow = U.addDays(U.todayISO(), 1);
     let dueTomorrow = 0;
     data.WORDS.forEach(w => {
@@ -383,7 +420,7 @@
     view.querySelector('[data-action="exit"]') &&
       view.querySelector('[data-action="exit"]').addEventListener('click', () => {
         session = null;
-        E.navigate('#/learn');
+        E.navigate(levelHome());
       });
   }
 
@@ -433,7 +470,7 @@
       }
       if (ev.target.closest('[data-action="exit"]')) {
         session = null;
-        E.navigate('#/learn');
+        E.navigate(levelHome());
       }
     }, { signal });
 
@@ -472,7 +509,14 @@
   /* ---------- точка входа ---------- */
 
   views.learn = {
-    render(view, signal) {
+    render(view, levelId, signal) {
+      // уровень задаётся адресом: #/learn/<id> — слова только этого уровня
+      const wanted = levelId && data.levelById && data.levelById(levelId) ? levelId : '';
+      if (wanted !== level) {
+        // смена уровня — начинаем новый набор
+        level = wanted;
+        if (session && !session.done) session = null;
+      }
       if (session && !session.done) renderSession(view, signal);
       else renderHome(view);
     }

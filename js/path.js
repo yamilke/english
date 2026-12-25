@@ -15,12 +15,7 @@
 
   /** Все слова уровня. */
   function levelWords(lv) {
-    const out = [];
-    (lv.words || []).forEach(id => {
-      const t = data.TOPICS.find(x => x.id === id);
-      if (t) out.push.apply(out, t.words);
-    });
-    return out;
+    return data.levelWords ? data.levelWords(lv.id) : [];
   }
 
   /** Сколько тем уровня закрыто и сколько слов «в памяти». */
@@ -106,6 +101,9 @@
       '<div class="level-words">' +
       '<span>Слов в памяти: <b>' + st.known + '</b> из ' + st.words + '</span>' +
       '<span>Темы: <b>' + st.done + '</b> из ' + st.total + '</span>' +
+      '</div>' +
+      '<div class="level-actions">' +
+      '<button type="button" class="btn sm" data-goto="#/learn/' + U.esc(lv.id) + '">Учить слова уровня</button>' +
       '</div>' +
       (shown.length
         ? '<div class="level-topics">' + shown.map(topicRow).join('') + '</div>'

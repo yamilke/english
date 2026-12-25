@@ -9,6 +9,7 @@
 
   let query = '';
   let filter = 'all';
+  let levelFilter = '';
   const openSet = {};
 
   const FILTERS = [
@@ -19,6 +20,16 @@
   ];
 
   const STATUS_LABEL = { new: 'новое', learning: 'учу', known: 'знаю' };
+
+  /** Слова с учётом выбранного уровня. */
+  function pool() {
+    if (!levelFilter) return data.WORDS;
+    const lv = data.levelById ? data.levelById(levelFilter) : null;
+    if (!lv) return data.WORDS;
+    const ids = {};
+    (lv.words || []).forEach(id => { ids[id] = 1; });
+    return data.WORDS.filter(w => ids[w.topic]);
+  }
 
   function matches(w) {
     const status = store.statusOf(w.en);
@@ -52,7 +63,7 @@
   function paintList(view) {
     const list = view.querySelector('[data-list]');
     if (!list) return;
-    const words = data.WORDS.filter(matches);
+    const words = pool().filter(matches);
     list.innerHTML = words.length
       ? words.map(rowHtml).join('')
       : '<div class="empty small"><div class="empty-ico">🔍</div><p>Ничего не нашлось. Попробуй другое слово.</p></div>';
@@ -62,13 +73,22 @@
 
   function paintFilters(view) {
     const st = store.stats();
-    const counts = { all: data.WORDS.length, new: st.newCount, learning: st.learning, known: st.known };
+    const all = pool();
+    const counts = { all: all.length };
+    ['new', 'learning', 'known'].forEach(id => {
+      counts[id] = all.filter(w => store.statusOf(w.en) === id).length;
+    });
     view.querySelectorAll('[data-filter]').forEach(btn => {
       const id = btn.getAttribute('data-filter');
       btn.classList.toggle('is-on', id === filter);
       btn.setAttribute('aria-pressed', id === filter ? 'true' : 'false');
       const n = btn.querySelector('b');
       if (n) n.textContent = counts[id];
+    });
+    view.querySelectorAll('[data-level]').forEach(btn => {
+      const id = btn.getAttribute('data-level');
+      btn.classList.toggle('is-on', id === levelFilter);
+      btn.setAttribute('aria-pressed', id === levelFilter ? 'true' : 'false');
     });
   }
 
@@ -78,6 +98,13 @@
       '<div class="view-head"><h1>Слова</h1>' +
       '<p class="sub">' + data.WORDS.length + ' ' + U.plural(data.WORDS.length, 'слово', 'слова', 'слов') + ' от A1 до C2 · знаю ' + st.known + '</p></div>' +
       '<div class="search-wrap"><input type="search" class="inp" data-search placeholder="Найти слово или перевод…" value="' + U.esc(query) + '" autocomplete="off"></div>' +
+      '<div class="level-chips" role="group" aria-label="Фильтр по уровню">' +
+      '<button type="button" class="level-chip' + (levelFilter ? '' : ' is-on') + '" data-level="" aria-pressed="' + (levelFilter ? 'false' : 'true') + '">Все уровни</button>' +
+      (data.LEVELS || []).map(lv =>
+        '<button type="button" class="level-chip' + (levelFilter === lv.id ? ' is-on' : '') +
+        '" data-level="' + U.esc(lv.id) + '" aria-pressed="' + (levelFilter === lv.id) + '">' + U.esc(lv.label) + '</button>'
+      ).join('') +
+      '</div>' +
       '<div class="seg" role="group" aria-label="Фильтр слов">' +
       FILTERS.map(f => '<button type="button" class="seg-btn' + (f.id === filter ? ' is-on' : '') + '" data-filter="' + f.id + '" aria-pressed="' + (f.id === filter) + '">' +
         f.label + ' <b></b></button>').join('') +
@@ -121,6 +148,13 @@
       const f = ev.target.closest('[data-filter]');
       if (f) {
         filter = f.getAttribute('data-filter');
+        paintFilters(view);
+        paintList(view);
+        return;
+      }
+      const lv = ev.target.closest('[data-level]');
+      if (lv) {
+        levelFilter = lv.getAttribute('data-level') || '';
         paintFilters(view);
         paintList(view);
       }

@@ -232,18 +232,25 @@
     });
   };
 
-  /** План занятия: повторения (не больше ~60% цели) + новые слова. */
-  store.planSession = function (goal) {
+  /** План занятия: повторения (не больше ~60% цели) + новые слова.
+      levelId — необязательно: тогда берутся только слова этого уровня. */
+  store.planSession = function (goal, levelId) {
     const g = U.clamp(int(goal || state.settings.goal, 10, 1, 100), 1, 100);
-    const due = store.dueWords();
-    const news = store.newWords();
+    const lv = levelId && data.levelById ? data.levelById(levelId) : null;
+    const allowed = lv ? {} : null;
+    if (lv) data.levelWords(levelId).forEach(w => { allowed[w.en] = 1; });
+    const keep = w => !allowed || allowed[w.en];
+    const due = store.dueWords().filter(keep);
+    const news = store.newWords().filter(keep);
     const newTarget = Math.max(2, Math.round(g * 0.4));
     const dueTake = due.slice(0, Math.max(0, g - newTarget));
     const newTake = news.slice(0, Math.max(0, g - dueTake.length));
     return {
       items: U.shuffle(dueTake.concat(newTake)).map(w => w.en),
       dueCount: due.length,
-      newCount: newTake.length
+      newCount: newTake.length,
+      level: lv ? lv.id : '',
+      levelLabel: lv ? lv.label : ''
     };
   };
 

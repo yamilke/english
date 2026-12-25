@@ -552,6 +552,37 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .level-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #6aa9c7)); transition: width .3s; }
 .level-words { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
 .level-words b { color: var(--text); font-weight: 650; }
+.level-actions { margin: 0 0 4px; }
+.level-actions .btn { width: 100%; }
+
+/* фильтр словаря по уровню */
+.level-chips {
+  display: flex; gap: 6px; margin: 0 0 10px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.level-chips::-webkit-scrollbar { display: none; }
+.level-chip {
+  flex: none; padding: 6px 11px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--surface); color: var(--muted);
+  font-size: 12.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
+}
+.level-chip.is-on { background: var(--accent, #2f6fed); border-color: transparent; color: #fff; }
+
+/* занятие по уровню */
+.learn-level {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.learn-level-badge {
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 650;
+  background: var(--surface-2); color: var(--text);
+}
+.learn-level-note { font-size: 12px; color: var(--muted); }
+.learn-level .link-btn {
+  width: auto; margin: 0 0 0 auto; padding: 2px 0;
+  font-size: 12.5px; white-space: nowrap;
+}
 .level-topics { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
 .level-topic {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
